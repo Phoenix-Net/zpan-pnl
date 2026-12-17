@@ -60,6 +60,7 @@ import { createMemberCountRepo } from './adapters/repos/member-count'
 import { createNotificationRepo } from './adapters/repos/notification'
 import { createOAuthGateway } from './adapters/repos/oauth'
 import { createOrgRepo } from './adapters/repos/org'
+import { createProfileRepo } from './adapters/repos/profile'
 import { createSiteInvitationRepo } from './adapters/repos/site-invitations'
 import { initialStorageUsageProjectionQueries } from './adapters/repos/storage-usage-breakdown'
 import { createSystemOptionsRepo } from './adapters/repos/system-options'
@@ -69,6 +70,7 @@ import { handleOAuthClientRegistrationManagement } from './auth/oauth-client-reg
 import { oauthPushedAuthorizationRequests } from './auth/oauth-par'
 import { createOAuthProviderOptions } from './auth/oauth-provider'
 import { withApiAuthorizationDefaults, withWorkspaceConsent } from './auth/oauth-request-defaults'
+import { createOidcAvatarSync } from './auth/oidc-avatar'
 import { adminTwoFactorReset } from './auth/two-factor-reset'
 import type { AuthSecretConfig } from './auth-secrets'
 import { createDeps } from './composition'
@@ -476,6 +478,7 @@ export async function createAuth(
   const systemOptionsRepo = createSystemOptionsRepo(db)
   const email = createEmailGateway(systemOptionsRepo)
   const providerConfigs = await loadProviderConfigs(rawDb)
+  const oidcAvatars = createOidcAvatarSync(createProfileRepo(db))
   const resourceAudience = baseURL ? oauthApiAudience(baseURL) : undefined
   const oauthClients = createOAuthGateway()
   const oauthProviderOptions = createOAuthProviderOptions({ db, resourceAudience })
@@ -876,6 +879,7 @@ export async function createAuth(
           clientSecret: c.clientSecret,
           discoveryUrl: c.discoveryUrl,
           scopes: c.scopes,
+          mapProfileToUser: oidcAvatars.mapProfileToUser(c.providerId),
         })),
       }),
       bearer(),
@@ -1056,6 +1060,7 @@ export async function createAuth(
         create: {
           after: async (account) => {
             await recordAuditEffect('user_register', () => ensureUserRegistrationAudit(db, account.userId, account.id))
+            await oidcAvatars.onAccountCreated(account)
           },
         },
       },

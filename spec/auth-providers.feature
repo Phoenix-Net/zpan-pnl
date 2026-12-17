@@ -99,6 +99,13 @@ Feature: Auth providers
     When they create an OIDC provider with no discoveryUrl
     Then the API responds 400
 
+  @auth-providers/oidc-avatar @api
+  Scenario: An OIDC sign-in brings the profile picture along
+    Given an OIDC provider that sends a picture claim
+    When a user signs in with it, including one who signed up before or links it by email
+    Then their avatar is set to that picture when they have none or it came from that provider before
+    And an avatar they uploaded to ZPan is kept
+
   @auth-providers/email-collapsed @web
   Scenario: Many providers fold the email form
     Given more than three enabled sign-in providers
