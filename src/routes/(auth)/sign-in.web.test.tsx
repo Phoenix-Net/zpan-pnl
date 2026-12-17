@@ -41,7 +41,7 @@ vi.mock('@/components/branding/BrandingProvider', () => ({
 }))
 
 vi.mock('@/lib/auth-client', () => ({
-  authClient: { getLastUsedLoginMethod: () => null, signIn: { social: vi.fn() } },
+  authClient: { signIn: { social: vi.fn() } },
   signIn: { email: vi.fn(), username: vi.fn() },
 }))
 

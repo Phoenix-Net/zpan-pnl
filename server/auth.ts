@@ -10,7 +10,6 @@ import {
   captcha,
   deviceAuthorization,
   jwt,
-  lastLoginMethod,
   openAPI,
   organization,
   twoFactor,
@@ -868,9 +867,6 @@ export async function createAuth(
             }),
           )
         },
-      }),
-      lastLoginMethod({
-        customResolveMethod: (ctx) => (ctx.path === '/sign-in/username' ? 'username' : null),
       }),
       dynamicCaptcha(db),
       genericOAuth({

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LastUsedBadge } from '@/components/auth/last-used-badge'
 import { OAuthProviderIcon } from '@/components/oauth-provider-icon'
 import { Button } from '@/components/ui/button'
 import { useSiteConfig } from '@/hooks/use-site-config'
@@ -12,19 +11,10 @@ export function useOAuthProviders() {
   return { providers: data?.auth.providers ?? [], isLoading }
 }
 
-export function OAuthButtons({
-  showLastUsed = false,
-  callbackURL = '/files',
-  onSignIn,
-}: {
-  showLastUsed?: boolean
-  callbackURL?: string
-  onSignIn?: () => void
-}) {
+export function OAuthButtons({ callbackURL = '/files', onSignIn }: { callbackURL?: string; onSignIn?: () => void }) {
   const { t } = useTranslation()
   const [error, setError] = useState('')
   const { providers, isLoading } = useOAuthProviders()
-  const lastLoginMethod = showLastUsed ? authClient.getLastUsedLoginMethod() : null
 
   if (isLoading || providers.length === 0) return null
 
@@ -53,7 +43,6 @@ export function OAuthButtons({
         >
           <OAuthProviderIcon icon={provider.icon} name={provider.name} />
           {t('auth.continueWith', { provider: provider.name })}
-          {lastLoginMethod === provider.id && <LastUsedBadge />}
         </Button>
       ))}
     </div>
