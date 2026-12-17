@@ -7,10 +7,19 @@ function isApplePlatform(): boolean {
   return typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 }
 
+/** One key of a shortcut, drawn as a keycap. */
+function Keycap({ children }: { children: string }) {
+  return (
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border bg-background px-1 font-sans text-[11px] font-medium leading-none shadow-xs">
+      {children}
+    </kbd>
+  )
+}
+
 export function GlobalSearchBar() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const shortcut = isApplePlatform() ? '⌘K' : 'Ctrl K'
+  const modifier = isApplePlatform() ? '⌘' : 'Ctrl'
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -34,9 +43,14 @@ export function GlobalSearchBar() {
       >
         <Search className="size-4 shrink-0" />
         <span className="flex-1 truncate">{t('common.globalSearchPlaceholder')}</span>
-        <kbd className="hidden rounded border bg-background px-1.5 py-0.5 text-xs font-medium text-muted-foreground md:inline-block">
-          {shortcut}
-        </kbd>
+        <span
+          data-testid="global-search-shortcut"
+          className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground md:inline-flex"
+        >
+          <Keycap>{modifier}</Keycap>
+          <span aria-hidden="true">+</span>
+          <Keycap>K</Keycap>
+        </span>
       </button>
       <GlobalSearchDialog open={open} onOpenChange={setOpen} />
     </>
