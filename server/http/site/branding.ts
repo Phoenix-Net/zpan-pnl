@@ -48,6 +48,7 @@ const brandingConfigSchema = z
         depth: z.enum(BRANDING_STYLE_LEVELS.depth),
         signin_background: z.enum(BRANDING_STYLE_LEVELS.signin_background),
         wordmark: z.enum(BRANDING_STYLE_LEVELS.wordmark),
+        file_icons: z.enum(BRANDING_STYLE_LEVELS.file_icons),
       }),
     }),
   })

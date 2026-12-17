@@ -49,6 +49,7 @@ describe('getSiteConfig', () => {
             depth: 'default',
             signin_background: 'plain',
             wordmark: 'solid',
+            file_icons: 'colorful',
           },
         },
       },

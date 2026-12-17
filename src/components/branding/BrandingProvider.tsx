@@ -139,11 +139,11 @@ function BrandingEffects({ branding, siteName }: { branding: BrandingConfig; sit
     return () => applyTheme(null, false)
   }, [theme, dark])
 
-  const { radius, button, depth, signin_background, wordmark } = theme.style
+  const { radius, button, depth, signin_background, wordmark, file_icons } = theme.style
   useEffect(() => {
-    applyStyle({ radius, button, depth, signin_background, wordmark })
+    applyStyle({ radius, button, depth, signin_background, wordmark, file_icons })
     return () => applyStyle(null)
-  }, [radius, button, depth, signin_background, wordmark])
+  }, [radius, button, depth, signin_background, wordmark, file_icons])
 
   return null
 }

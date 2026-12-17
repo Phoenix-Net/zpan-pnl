@@ -113,6 +113,13 @@ Feature: Branding
     When they turn on hide "Powered by ZPan" and save
     Then the credit no longer shows on sign-in, public and app pages
 
+  @branding/file-icons @api @web
+  Scenario: File icons can follow the theme color
+    Given an admin editing branding
+    When they set file icons to theme color
+    Then folders show in the primary color and other files in a softer tint of it
+    And the default stays colorful by file type
+
   @branding/style-applied @web
   Scenario: The site's style levels shape every page
     Given a site with saved style levels

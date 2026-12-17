@@ -74,6 +74,7 @@ describe('readBranding', () => {
           depth: 'default',
           signin_background: 'plain',
           wordmark: 'solid',
+          file_icons: 'colorful',
         },
       },
     })
@@ -93,6 +94,7 @@ describe('readBranding', () => {
       depth: 'flat',
       signin_background: 'plain',
       wordmark: 'solid',
+      file_icons: 'colorful',
     })
     expect(cfg.theme.configured).toBe(false)
   })
@@ -273,6 +275,7 @@ describe('setBrandingField / resetBrandingField / resetBrandingTheme', () => {
       BRANDING_KEYS.theme_depth,
       BRANDING_KEYS.theme_signin_background,
       BRANDING_KEYS.theme_wordmark,
+      BRANDING_KEYS.theme_file_icons,
     ])
   })
 })
@@ -370,7 +373,7 @@ describe('resetBranding', () => {
   it('resets the whole theme for the umbrella "theme" field', async () => {
     const { deps, del } = makeDeps()
     await resetBranding(deps, { field: 'theme' })
-    expect(del.mock.calls.length).toBe(12) // every theme key, colors and style
+    expect(del.mock.calls.length).toBe(13) // every theme key, colors and style
     expect(del).toHaveBeenCalledWith(BRANDING_KEYS.theme_mode)
     expect(del).toHaveBeenCalledWith(BRANDING_KEYS.theme_ring_color)
   })
@@ -378,7 +381,7 @@ describe('resetBranding', () => {
   it('resets the whole theme even for an individual theme knob (theme_preset)', async () => {
     const { deps, del } = makeDeps()
     await resetBranding(deps, { field: 'theme_preset' })
-    expect(del.mock.calls.length).toBe(12)
+    expect(del.mock.calls.length).toBe(13)
   })
 
   it('resets an image field', async () => {
