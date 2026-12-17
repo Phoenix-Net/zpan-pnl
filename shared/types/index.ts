@@ -208,6 +208,7 @@ export interface AuthProvider {
   scopes: string[] | null
   displayName: string | null
   iconUrl: string | null
+  allowSignUp: boolean
   callbackUri: string
   clientSecret: string
 }

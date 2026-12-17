@@ -292,7 +292,7 @@ describe('Auth Providers — admin upsert (PUT)', () => {
     expect(body.type).toBe('oidc')
     expect(body.discoveryUrl).toBe(oidcConfig.discoveryUrl)
     expect(body.scopes).toEqual(oidcConfig.scopes)
-    expect(body.callbackUri).toBe('http://localhost/api/auth/oauth2/callback/my-oidc')
+    expect(body.callbackUri).toBe('http://localhost/api/auth/callback/my-oidc')
   })
 
   it('returns 400 for unknown builtin provider ID [spec: auth-providers/unknown-builtin]', async () => {

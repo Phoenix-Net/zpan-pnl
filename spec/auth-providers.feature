@@ -52,6 +52,19 @@ Feature: Auth providers
     When the sign-in button renders
     Then it shows that image in place of the provider's icon
 
+  @auth-providers/sso-sign-up @api
+  Scenario: A provider can let new users register when registration is closed
+    Given registration is closed or invite-only
+    When someone without an account signs in through a provider that allows sign-up
+    Then their account is created
+    And a provider that does not allow it still requires an invitation
+
+  @auth-providers/sso-sign-up-admin @web
+  Scenario: The provider drawer turns sign-up through a provider on
+    Given an admin editing a provider
+    When they turn on letting new users sign up with it and save
+    Then the setting is sent with the provider
+
   @auth-providers/admin-only @api
   Scenario: Only admins manage providers
     Given a non-admin user

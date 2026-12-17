@@ -129,7 +129,7 @@ function generateApiKey({ length, prefix }: { length: number; prefix: string | u
 
 interface ProviderConfigs {
   oidc: OAuthProviderConfig[]
-  builtin: Array<{ providerId: string; clientId: string; clientSecret: string }>
+  builtin: Array<{ providerId: string; clientId: string; clientSecret: string; allowSignUp?: boolean }>
 }
 
 const EXTERNAL_RESOURCE_GRANTS = new Set([
@@ -223,6 +223,23 @@ export function usesSignInProviders(request: Request): boolean {
   return SIGN_IN_PROVIDER_PATH.test(new URL(request.url).pathname)
 }
 
+/**
+ * The provider a sign-up arrives through, when it is the callback of an external
+ * sign-in (Better Auth serves built-in and OIDC providers from /callback/:id).
+ */
+export function signUpProviderId(context: unknown): string | null {
+  const ctx = context as { path?: string; params?: Record<string, unknown> } | null | undefined
+  if (ctx?.path !== '/callback/:id') return null
+  const id = ctx.params?.id
+  return typeof id === 'string' && id ? id : null
+}
+
+/** Whether a provider lets new users register through it whatever the signup mode. */
+export function providerAllowsSignUp(configs: ProviderConfigs, providerId: string | null): boolean {
+  if (!providerId) return false
+  return [...configs.oidc, ...configs.builtin].some((c) => c.providerId === providerId && c.allowSignUp === true)
+}
+
 async function loadProviderConfigs(db: Database): Promise<ProviderConfigs> {
   const rows = await db
     .select({ key: systemOptions.key, value: systemOptions.value })
@@ -239,7 +256,12 @@ async function loadProviderConfigs(db: Database): Promise<ProviderConfigs> {
     }
     const providerId = row.key.slice(OAUTH_PROVIDER_KEY_PREFIX.length)
     if (config.type === 'builtin' && BUILTIN_PROVIDER_IDS.includes(providerId)) {
-      configs.builtin.push({ providerId, clientId: config.clientId, clientSecret: config.clientSecret })
+      configs.builtin.push({
+        providerId,
+        clientId: config.clientId,
+        clientSecret: config.clientSecret,
+        allowSignUp: config.allowSignUp,
+      })
     }
   }
   return configs
@@ -981,8 +1003,10 @@ export async function createAuth(
           before: async (user, context) => {
             const firstUser = await isFirstUser(db)
 
-            // Registration gate: skip for the very first user so bootstrap works
-            if (!firstUser) {
+            // Registration gate: skip for the very first user so bootstrap works, and
+            // for a sign-up through a provider an admin opened to new users.
+            const openProvider = providerAllowsSignUp(providerConfigs, signUpProviderId(context))
+            if (!firstUser && !openProvider) {
               const mode = await getEffectiveSignupMode({
                 systemOptions: createSystemOptionsRepo(db),
                 licenseCloudBaseUrl: authPlatform.getEnv('ZPAN_CLOUD_URL'),
