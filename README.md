@@ -2,23 +2,23 @@
   <img src="public/logo.png" alt="ZPan logo" width="128" height="128" />
 </p>
 
-<h1 align="center">ZPan</h1>
+<h1 align="center">ZPan (PhoenixNet-Labs)</h1>
 
 <p align="center">
   <strong>Open-source file hosting for your S3-compatible storage.</strong>
 </p>
 
 <p align="center">
-  Deploy on Cloudflare Workers or Docker, Upload directly to object storage.
+  Deploy on Docker, Upload directly to object storage.
 </p>
 
 <p align="center">
-  <a href="https://github.com/saltbo/zpan/actions/workflows/ci.yml"><img src="https://github.com/saltbo/zpan/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Phoenix-Net/zpan-pnl/actions/workflows/ci.yml"><img src="https://github.com/Phoenix-Net/zpan-pnl/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://codecov.io/gh/saltbo/zpan"><img src="https://codecov.io/gh/saltbo/zpan/graph/badge.svg" alt="codecov" /></a>
-  <a href="https://github.com/saltbo/zpan/actions/workflows/release.yml"><img src="https://github.com/saltbo/zpan/actions/workflows/release.yml/badge.svg" alt="Release" /></a>
-  <a href="https://github.com/saltbo/zpan/releases/latest"><img src="https://img.shields.io/github/v/release/saltbo/zpan" alt="GitHub Release" /></a>
-  <a href="https://ghcr.io/saltbo/zpan"><img src="https://img.shields.io/badge/ghcr.io-saltbo%2Fzpan-blue" alt="Docker Image" /></a>
-  <a href="https://github.com/saltbo/zpan/blob/main/LICENSE"><img src="https://img.shields.io/github/license/saltbo/zpan.svg" alt="License" /></a>
+  <a href="https://github.com/Phoenix-Net/zpan-pnl/actions/workflows/release.yml"><img src="https://github.com/Phoenix-Net/zpan-pnl/actions/workflows/release.yml/badge.svg" alt="Release" /></a>
+  <a href="https://github.com/Phoenix-Net/zpan-pnl/releases/latest"><img src="https://img.shields.io/github/v/release/saltbo/zpan" alt="GitHub Release" /></a>
+  <a href="https://ghcr.io/Phoenix-Net/zpan-pnl"><img src="https://img.shields.io/badge/ghcr.io-Phoenix-Net%2Fzpan-pnl-blue" alt="Docker Image" /></a>
+  <a href="https://github.com/Phoenix-Net/zpan-pnl/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Phoenix-Net/zpan.svg" alt="License" /></a>
 </p>
 
 <p align="center">
@@ -31,9 +31,36 @@
   <a href="docs/i18n/README.pt-BR.md">Português (BR)</a>
 </p>
 
-<p align="center">
-  🎁 <strong>Earn ZPan Pro for free</strong> by contributing to ZPan or keeping your star on it. <a href="https://zpan.space/docs/reference/earn-pro/">See how</a>.
-</p>
+## About this fork
+
+This is a community fork of [saltbo/zpan](https://github.com/saltbo/zpan). Everything that runs on your own server works here without a license key.
+
+**Why:** Upstream ZPan is AGPL-3.0 open source, but it locks basic self-hosted features behind paid "Pro" and "Business" licenses. Those include more than one storage backend, more than one team, open registration, audit logs, and your own branding. That code ships in the open-source repo and runs on your own hardware, and the only thing stopping it is a license check. Locking basic features of open-source software behind a paywall is a bad deal for self-hosters, so this fork removes the check. The AGPL allows this, and this repo carries the same license.
+
+### What's different from upstream
+
+**Unlocked for everyone, no license needed:**
+
+- Unlimited storage backends, team workspaces, social/OIDC login providers, and downloaders
+- Open registration
+- White-label branding (site name, logo, theme)
+- Image-hosting custom domains
+- Media library
+- Torrents and StremThru
+- Audit log
+- Analytics dashboard
+- Site announcements
+
+**Still requires a license: Cloud Store (credit billing).** It isn't a local feature. It forwards requests to upstream's hosted ZPan Cloud payment service and can't work without an account there. Its settings stay hidden unless a Cloud Store license is connected.
+
+**Removed:**
+
+- "Pro" badges, upgrade prompts, the edition ribbon, and the Licensing link in the admin sidebar
+- Cloudflare Workers CI jobs and deploy workflows. This fork deploys with Docker. The Workers runtime code is still in the tree, which keeps upstream merges painless.
+
+### Credit
+
+ZPan is the work of [saltbo](https://github.com/saltbo) and its contributors. This fork only changes who gets to use the features. The badges and links further down this README point to upstream, and the upstream docs at [zpan.space](https://zpan.space/docs/) still apply. Ignore the parts about Pro and Business.
 
 ## What is ZPan?
 
