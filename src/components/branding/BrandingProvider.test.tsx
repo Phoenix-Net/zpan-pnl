@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BrandingProvider, brandingStyleAttributes } from './BrandingProvider'
 
-const siteConfig = vi.hoisted(() => ({ style: null as null | Record<string, string> }))
+const siteConfig = vi.hoisted(() => ({ style: null as null | Record<string, string>, name: 'ZPan' }))
 
 vi.mock('@/hooks/use-site-config', () => ({
   siteConfigQueryKey: ['site-config'],
@@ -10,6 +10,7 @@ vi.mock('@/hooks/use-site-config', () => ({
     isLoading: false,
     data: siteConfig.style
       ? {
+          site: { name: siteConfig.name },
           branding: {
             logoUrl: null,
             faviconUrl: null,
@@ -27,6 +28,8 @@ const html = () => document.documentElement
 afterEach(() => {
   cleanup()
   siteConfig.style = null
+  siteConfig.name = 'ZPan'
+  document.title = 'ZPan'
 })
 
 describe('BrandingProvider style levels [spec: branding/style-applied]', () => {
@@ -84,5 +87,26 @@ describe('BrandingProvider style levels [spec: branding/style-applied]', () => {
       'data-zpan-signin-background': 'grid',
       'data-zpan-wordmark': 'gradient',
     })
+  })
+})
+
+describe('BrandingProvider page title [spec: branding/site-name-title]', () => {
+  it('keeps the default title until the site config loads, then shows the site name', () => {
+    document.title = 'ZPan'
+    const { rerender } = render(<BrandingProvider>page</BrandingProvider>)
+    expect(document.title).toBe('ZPan')
+
+    siteConfig.style = { radius: 'default', button: 'default', depth: 'default', signin_background: 'plain' }
+    siteConfig.name = 'Lab Drive'
+    rerender(<BrandingProvider>page</BrandingProvider>)
+    expect(document.title).toBe('Lab Drive')
+  })
+
+  it('falls back to ZPan when the site name is blank', () => {
+    siteConfig.style = { radius: 'default', button: 'default', depth: 'default', signin_background: 'plain' }
+    siteConfig.name = '   '
+    document.title = 'something else'
+    render(<BrandingProvider>page</BrandingProvider>)
+    expect(document.title).toBe('ZPan')
   })
 })

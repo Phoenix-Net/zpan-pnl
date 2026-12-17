@@ -101,6 +101,12 @@ Feature: Branding
     When an admin resets the theme
     Then every style option returns to its default level
 
+  @branding/site-name-title @web
+  Scenario: The browser tab shows the site name
+    Given an admin set the site name
+    When any page loads
+    Then the browser tab title is the site name, or ZPan when the name is blank
+
   @branding/style-applied @web
   Scenario: The site's style levels shape every page
     Given a site with saved style levels

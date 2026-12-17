@@ -62,6 +62,14 @@ function applyFavicon(url: string | null) {
   link.href = url ?? '/favicon.png'
 }
 
+// index.html ships with "ZPan" as the title; once site config loads, the tab
+// shows the admin-configured site name instead.
+const DEFAULT_TITLE = 'ZPan'
+
+export function applyTitle(siteName: string | null | undefined) {
+  document.title = siteName?.trim() || DEFAULT_TITLE
+}
+
 function themedDarkValue(value: string) {
   return `color-mix(in oklab, ${value} 24%, black)`
 }
@@ -107,13 +115,17 @@ function effectiveThemeValues(theme: BrandingThemeConfig) {
   return BRANDING_THEME_PRESETS[theme.preset]
 }
 
-function BrandingEffects({ branding }: { branding: BrandingConfig }) {
+function BrandingEffects({ branding, siteName }: { branding: BrandingConfig; siteName: string | undefined }) {
   const theme = branding.theme
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
 
   useEffect(() => {
     applyFavicon(branding.favicon_url)
   }, [branding.favicon_url])
+
+  useEffect(() => {
+    if (siteName !== undefined) applyTitle(siteName)
+  }, [siteName])
 
   useEffect(() => {
     const observer = new MutationObserver(() => setDark(document.documentElement.classList.contains('dark')))
@@ -163,7 +175,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   return (
     <BrandingCtx.Provider value={{ branding, isLoading }}>
-      <BrandingEffects branding={branding} />
+      <BrandingEffects branding={branding} siteName={data?.site.name} />
       {children}
     </BrandingCtx.Provider>
   )
