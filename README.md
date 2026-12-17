@@ -12,14 +12,6 @@
   Deploy on Docker, Upload directly to object storage.
 </p>
 
-<p align="center">
-  <a href="https://github.com/Phoenix-Net/zpan-pnl/actions/workflows/ci.yml"><img src="https://github.com/Phoenix-Net/zpan-pnl/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://codecov.io/gh/saltbo/zpan"><img src="https://codecov.io/gh/saltbo/zpan/graph/badge.svg" alt="codecov" /></a>
-  <a href="https://github.com/Phoenix-Net/zpan-pnl/actions/workflows/release.yml"><img src="https://github.com/Phoenix-Net/zpan-pnl/actions/workflows/release.yml/badge.svg" alt="Release" /></a>
-  <a href="https://github.com/Phoenix-Net/zpan-pnl/releases/latest"><img src="https://img.shields.io/github/v/release/saltbo/zpan" alt="GitHub Release" /></a>
-  <a href="https://ghcr.io/Phoenix-Net/zpan-pnl"><img src="https://img.shields.io/badge/ghcr.io-Phoenix-Net%2Fzpan-pnl-blue" alt="Docker Image" /></a>
-  <a href="https://github.com/Phoenix-Net/zpan-pnl/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Phoenix-Net/zpan.svg" alt="License" /></a>
-</p>
 
 <p align="center">
   <strong>English</strong> ·
