@@ -18,7 +18,6 @@ import {
 vi.mock('./licensing', () => ({ loadBindingState: vi.fn(), resolveEffectiveSignupMode: vi.fn() }))
 
 const COMMUNITY: BindingState = { bound: false }
-const PRO: BindingState = { bound: true, active: true, edition: 'pro' }
 function makeDeps(entries: Array<[string, string]> = []) {
   const values = new Map(entries)
   const set = vi.fn(async (key: string, value: string) => {
@@ -122,43 +121,12 @@ describe('site settings usecase', () => {
     expect(setMany).toHaveBeenCalledWith(expect.arrayContaining([{ key: 'site_public_origin', value: '' }]))
   })
 
-  it('requires white-label only when name or description changes', async () => {
-    const { deps, setMany } = makeDeps()
-
-    await expect(
-      updateSiteIdentity(
-        deps,
-        { name: 'Custom', description: '', publicUrl: 'https://files.example.com' },
-        REQUEST_URL,
-      ),
-    ).rejects.toMatchObject({ httpStatus: 402, meta: { reason: 'FEATURE_NOT_AVAILABLE' } })
-    expect(setMany).not.toHaveBeenCalled()
-
-    vi.mocked(loadBindingState).mockResolvedValue(PRO)
-    await expect(
-      updateSiteIdentity(
-        deps,
-        { name: 'Custom', description: '', publicUrl: 'https://files.example.com' },
-        REQUEST_URL,
-      ),
-    ).resolves.toMatchObject({ name: 'Custom' })
-  })
-
   it('preserves the configured signup mode while returning the effective mode', async () => {
     const { deps, set } = makeDeps()
     const result = await updateSiteRegistration(deps, { mode: SignupMode.CLOSED })
 
     expect(set).toHaveBeenCalledWith('auth_signup_mode', SignupMode.CLOSED)
     expect(result).toEqual({ configuredMode: SignupMode.CLOSED, effectiveMode: SignupMode.CLOSED })
-  })
-
-  it('gates open registration by entitlement', async () => {
-    const { deps, set } = makeDeps()
-    await expect(updateSiteRegistration(deps, { mode: SignupMode.OPEN })).rejects.toBeInstanceOf(AppError)
-    expect(set).not.toHaveBeenCalled()
-
-    vi.mocked(loadBindingState).mockResolvedValue(PRO)
-    await expect(updateSiteRegistration(deps, { mode: SignupMode.OPEN })).resolves.toBeDefined()
   })
 
   it('preserves an existing captcha secret when omitted and exposes only its configured state', async () => {

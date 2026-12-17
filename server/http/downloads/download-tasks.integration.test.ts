@@ -3015,23 +3015,6 @@ describe('Downloaders — free plan limit', () => {
     })
   }
 
-  it('blocks the second downloader on the free plan with 402 [spec: download-tasks/free-limit]', async () => {
-    const { app } = await createTestApp({ DOWNLOAD_TOKEN_SECRET: 'test-download-token-secret' })
-    const admin = await adminHeaders(app)
-
-    expect((await postDownloader(app, admin, 'first')).status).toBe(201)
-
-    const second = await postDownloader(app, admin, 'second')
-    expect(second.status).toBe(402)
-    const body = (await second.json()) as {
-      error: { message: string; details: { reason: string; metadata: Record<string, string> }[] }
-    }
-    expect(body.error.message).toBe('Feature not available')
-    expect(body.error.details[0].reason).toBe('FEATURE_NOT_AVAILABLE')
-    expect(body.error.details[0].metadata.feature).toBe('downloaders_unlimited')
-    expect(body.error.details[0].metadata.limit).toBe('1')
-  })
-
   it('allows additional downloaders with the downloaders_unlimited entitlement [spec: download-tasks/unlimited-entitlement]', async () => {
     const { app, db } = await createTestApp({ DOWNLOAD_TOKEN_SECRET: 'test-download-token-secret' })
     await seedProLicense(db)

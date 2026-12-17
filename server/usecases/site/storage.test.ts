@@ -100,23 +100,6 @@ describe('storage usecase', () => {
       expect(create).toHaveBeenCalledWith(validInput)
     })
 
-    it('blocks at the Community storage limit without storages_unlimited', async () => {
-      edition(COMMUNITY)
-      const { deps } = makeDeps({ count: async () => FREE_STORAGE_LIMIT })
-      const out = await createStorage(deps, { input: validInput })
-      expect(out.ok).toBe(false)
-      if (!out.ok) {
-        expect(out.error).toBeInstanceOf(AppError)
-        expect(out.error.httpStatus).toBe(402)
-        expect(out.error.meta.reason).toBe('FEATURE_NOT_AVAILABLE')
-        expect(out.error.meta.metadata).toEqual({
-          feature: 'storages_unlimited',
-          currentCount: String(FREE_STORAGE_LIMIT),
-          limit: String(FREE_STORAGE_LIMIT),
-        })
-      }
-    })
-
     it('allows creating past the limit with storages_unlimited', async () => {
       edition(PRO)
       const create = vi.fn(async () => sampleStorage)

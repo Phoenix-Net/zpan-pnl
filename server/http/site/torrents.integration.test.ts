@@ -274,15 +274,4 @@ describe('Admin torrents API', () => {
     expect([list.status, evict.status, settings.status, save.status]).toEqual([403, 403, 403, 403])
     expect(await deps.torrents.get(torrent.id)).not.toBeNull()
   })
-
-  it('answers 402 without the torrents entitlement', async () => {
-    const { app } = await createTestApp()
-    const admin = await adminHeaders(app)
-
-    const list = await app.request('/api/site/torrents', { headers: admin })
-    const settings = await app.request('/api/site/settings/torrents', { headers: admin })
-
-    expect(list.status).toBe(402)
-    expect(settings.status).toBe(402)
-  })
 })

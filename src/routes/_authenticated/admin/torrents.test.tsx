@@ -220,14 +220,4 @@ describe('Admin Torrents page', () => {
     renderPage()
     expect(await screen.findByRole('button', { name: 'common.retry' })).toBeTruthy()
   })
-
-  it('shows the locked state without the torrents entitlement', async () => {
-    entitled(false)
-    renderPage()
-
-    expect(await screen.findByText('admin.torrents.upgradeTitle')).toBeTruthy()
-    expect(listTorrents).not.toHaveBeenCalled()
-    expect(getTorrentSettings).not.toHaveBeenCalled()
-    expect(screen.queryByRole('button', { name: 'admin.torrents.settings.open' })).toBeNull()
-  })
 })

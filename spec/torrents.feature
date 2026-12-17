@@ -221,10 +221,10 @@ Feature: Torrents
     Then it is gone from the list, the torrent remains on the instance, and no new link is issued for it
 
   @torrents/stremthru-auth @api
-  Scenario: StremThru requests need a valid key and a licensed instance
-    Given a request without a key, one with a revoked key, and one on an unlicensed instance
+  Scenario: StremThru requests need a valid key
+    Given a request without a key and one with a revoked key
     When each calls the StremThru API
-    Then they get the unauthorized, unauthorized and payment-required errors
+    Then both get the unauthorized error
 
   @torrents/stremthru-settings @web
   Scenario: A workspace shows how to connect a StremThru addon

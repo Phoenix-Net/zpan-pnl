@@ -174,15 +174,4 @@ describe('BrandingSection style options [spec: branding/style-admin]', () => {
     const message = await screen.findByText('Choose one of the style levels')
     expect(message.id).toBe('branding-style-depth-error')
   })
-
-  it('shows the Pro badge and an upgrade hint instead of the controls without white_label', async () => {
-    entitlement.whiteLabel = false
-    const heading = await openDrawer()
-
-    const section = heading.closest('section') as HTMLElement
-    expect(section.querySelector('[data-slot="upgrade-hint"]')).not.toBeNull()
-    expect(section.querySelector('[data-slot="pro-badge"]')).not.toBeNull()
-    expect(document.getElementById('branding-style-radius')).toBeNull()
-    expect(screen.queryByTestId('branding-style-sample')).toBeNull()
-  })
 })

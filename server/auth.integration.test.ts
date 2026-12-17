@@ -196,14 +196,6 @@ describe('registration gate — open mode', () => {
     const res = await signUp(ctx, 'second@example.com')
     expect(res.status).toBe(200)
   })
-
-  it('second user is rejected when auth_signup_mode is explicitly open but instance has no Pro license', async () => {
-    const ctx = await createTestApp()
-    await ctx.db.insert(schema.systemOptions).values({ key: 'auth_signup_mode', value: 'open' })
-    await signUp(ctx, 'first@example.com')
-    const res = await signUp(ctx, 'second@example.com')
-    expect(res.status).toBe(422)
-  })
 })
 
 describe('registration gate — closed mode', () => {

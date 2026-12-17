@@ -87,14 +87,6 @@ describe('Workspace StremThru settings', () => {
     }
   })
 
-  it('shows the upgrade hint instead of the settings without the torrents entitlement', () => {
-    state.torrents = false
-    renderPage(<StremThruSettingsPage />)
-
-    expect(screen.getByText('upgrade:torrents')).toBeTruthy()
-    expect(screen.queryByTestId('stremthru-address')).toBeNull()
-  })
-
   it('shows no MediaFusion token for other key types', () => {
     renderPage(<CreatedKeyDialog createdKey={{ name: 'CI', key: 'zp_other', kind: 'ihost' }} onClose={vi.fn()} />)
 

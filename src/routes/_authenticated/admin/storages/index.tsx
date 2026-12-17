@@ -30,8 +30,6 @@ import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { DATA_UNITS, DataAmountInput, type DataUnit } from '@/components/admin/data-amount-input'
 import { DeleteStorageDialog } from '@/components/admin/delete-storage-dialog'
 import { StorageFormDrawer } from '@/components/admin/storage-form-drawer'
-import { ProBadge } from '@/components/ProBadge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -373,8 +371,6 @@ export function StoragesPage() {
           </Button>
         }
       />
-
-      {storagesLimitReached && <UpgradeHint feature="storages_unlimited" />}
 
       <StorageOverview storages={storages} />
 
@@ -1064,57 +1060,55 @@ function StorageEgressBillingDrawer({
         </div>
       </AdminFormField>
 
-      <AdminSwitchField
-        id="egressCreditBillingEnabled"
-        label={
-          <>
-            <span>{t('admin.storages.egressBilling')}</span>
-            <ProBadge className="px-1.5 py-0 text-[10px] leading-4" />
-          </>
-        }
-        help={t('admin.storages.egressBillingHint')}
-        description={hasTrafficBilling ? undefined : t('admin.storages.egressBillingBusinessOnly')}
-        disabled={!hasTrafficBilling}
-        checked={form.enabled}
-        onCheckedChange={(enabled) => onFormChange({ ...form, enabled: hasTrafficBilling && enabled })}
-      />
-
-      <AdminFormField
-        id="storage-egress-credit-unit-value"
-        label={t('admin.storages.egressBillingUnit')}
-        required={hasTrafficBilling && form.enabled}
-      >
-        <div>
-          <DataAmountInput
-            id="storage-egress-credit-unit-value"
-            min={1}
-            placeholder={t('admin.storages.egressBillingUnitPlaceholder')}
-            value={form.unitValue}
-            unit={form.unit}
-            disabled={billingFieldsDisabled}
-            required={hasTrafficBilling && form.enabled}
-            onValueChange={(unitValue) => onFormChange({ ...form, unitValue })}
-            onUnitChange={(unit) => onFormChange({ ...form, unit })}
+      {hasTrafficBilling && (
+        <>
+          <AdminSwitchField
+            id="egressCreditBillingEnabled"
+            label={t('admin.storages.egressBilling')}
+            help={t('admin.storages.egressBillingHint')}
+            disabled={!hasTrafficBilling}
+            checked={form.enabled}
+            onCheckedChange={(enabled) => onFormChange({ ...form, enabled: hasTrafficBilling && enabled })}
           />
-        </div>
-      </AdminFormField>
 
-      <AdminFormField
-        id="storage-egress-credit-per-unit"
-        label={t('admin.storages.egressBillingCredits')}
-        required={hasTrafficBilling && form.enabled}
-      >
-        <Input
-          type="number"
-          min={1}
-          step={1}
-          value={form.credits}
-          placeholder={t('admin.storages.egressBillingCreditsPlaceholder')}
-          disabled={billingFieldsDisabled}
-          onChange={(event) => onFormChange({ ...form, credits: event.target.value })}
-          className="w-48"
-        />
-      </AdminFormField>
+          <AdminFormField
+            id="storage-egress-credit-unit-value"
+            label={t('admin.storages.egressBillingUnit')}
+            required={hasTrafficBilling && form.enabled}
+          >
+            <div>
+              <DataAmountInput
+                id="storage-egress-credit-unit-value"
+                min={1}
+                placeholder={t('admin.storages.egressBillingUnitPlaceholder')}
+                value={form.unitValue}
+                unit={form.unit}
+                disabled={billingFieldsDisabled}
+                required={hasTrafficBilling && form.enabled}
+                onValueChange={(unitValue) => onFormChange({ ...form, unitValue })}
+                onUnitChange={(unit) => onFormChange({ ...form, unit })}
+              />
+            </div>
+          </AdminFormField>
+
+          <AdminFormField
+            id="storage-egress-credit-per-unit"
+            label={t('admin.storages.egressBillingCredits')}
+            required={hasTrafficBilling && form.enabled}
+          >
+            <Input
+              type="number"
+              min={1}
+              step={1}
+              value={form.credits}
+              placeholder={t('admin.storages.egressBillingCreditsPlaceholder')}
+              disabled={billingFieldsDisabled}
+              onChange={(event) => onFormChange({ ...form, credits: event.target.value })}
+              className="w-48"
+            />
+          </AdminFormField>
+        </>
+      )}
     </AdminFormDrawer>
   )
 }

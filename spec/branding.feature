@@ -39,12 +39,6 @@ Feature: Branding
     Then the admin's next page load serves the new values
     And every other visitor is served them within two minutes
 
-  @branding/white-label-gated @api
-  Scenario: White-label requires Pro
-    Given an instance without the white_label feature
-    When an admin updates branding
-    Then the API responds 402
-
   @branding/multipart-required @api
   Scenario: Branding updates must be multipart
     Given an admin with Pro
@@ -100,12 +94,6 @@ Feature: Branding
     Given an admin with Pro
     When they submit a level that is not one of the option's named levels
     Then the API responds 422 naming the option, and the stored levels are unchanged
-
-  @branding/style-gated @api
-  Scenario: Style options require Pro
-    Given an instance without the white_label feature
-    When an admin submits a style level
-    Then the API responds 402 and nothing is stored
 
   @branding/style-reset @api
   Scenario: Resetting the theme resets the style

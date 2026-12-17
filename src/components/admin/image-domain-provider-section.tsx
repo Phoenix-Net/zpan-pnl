@@ -5,8 +5,6 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { AdminFormDrawer, AdminFormField, AdminFormLabel } from '@/components/admin/admin-form-drawer'
-import { ProBadge } from '@/components/ProBadge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
@@ -211,7 +209,6 @@ export function ImageDomainProviderSection() {
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2">
                 <CardTitle className="text-sm">{t('admin.imageDomains.title')}</CardTitle>
-                <ProBadge tooltip={t('admin.imageDomains.proTooltip')} />
               </div>
               <CardDescription>{t('admin.imageDomains.description')}</CardDescription>
               <p className="text-muted-foreground text-sm">
@@ -244,13 +241,6 @@ export function ImageDomainProviderSection() {
           </div>
         </CardContent>
       </Card>
-      {!entitlementLoading && !customDomainsEnabled && (
-        <UpgradeHint
-          feature="image_custom_domains"
-          title={t('admin.imageDomains.upgradeTitle')}
-          description={t('admin.imageDomains.upgradeDescription')}
-        />
-      )}
 
       <AdminFormDrawer
         open={open}

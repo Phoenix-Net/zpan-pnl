@@ -2,7 +2,6 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Copy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -83,12 +82,7 @@ export function StremThruSettingsPage() {
   }
 
   if (!hasFeature('torrents')) {
-    return (
-      <div className="max-w-2xl space-y-3">
-        <h2 className="text-sm font-medium">{t('teams.tabStremThru')}</h2>
-        <UpgradeHint feature="torrents" />
-      </div>
-    )
+    return null
   }
 
   return (

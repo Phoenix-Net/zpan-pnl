@@ -381,26 +381,6 @@ describe('StoragesPage connection test action', () => {
       }),
     )
   })
-
-  it('shows egress billing as view-only without the quota store entitlement', async () => {
-    vi.stubGlobal('ResizeObserver', TestResizeObserver)
-    mockHasFeature.mockImplementation((feature) => feature !== 'quota_store')
-    vi.mocked(listStorages).mockResolvedValue({ items: [{ ...storage, egressCreditBillingEnabled: true }], total: 1 })
-    vi.mocked(patchStorage).mockResolvedValue(storage)
-
-    const view = renderStoragesPage()
-    fireEvent.pointerDown(await view.findByRole('button', { name: 'admin.storages.cardActions' }), { button: 0 })
-    fireEvent.click(await view.findByRole('menuitem', { name: 'admin.storages.capacityBilling' }))
-
-    await view.findByText('admin.storages.egressBillingBusinessOnly')
-    expect(screen.getByLabelText('admin.storages.egressBillingUnit')).toHaveProperty('disabled', true)
-    expect(screen.getByLabelText('admin.storages.egressBillingCredits')).toHaveProperty('disabled', true)
-    fireEvent.change(screen.getByLabelText('admin.storages.fieldCapacity'), { target: { value: '3' } })
-    fireEvent.click(screen.getByRole('button', { name: 'common.save' }))
-
-    await waitFor(() => expect(patchStorage).toHaveBeenCalledWith('storage-1', { capacity: 3 * 1024 * 1024 * 1024 }))
-    expect(updateStorageEgressBilling).not.toHaveBeenCalled()
-  })
 })
 
 describe('StoragesPage list state in the URL', () => {

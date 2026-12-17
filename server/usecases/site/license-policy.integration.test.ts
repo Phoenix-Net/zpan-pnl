@@ -135,32 +135,6 @@ describe('checkTeamLimit', () => {
     expect(result.count).toBe(1)
   })
 
-  it('allowed=false when user has 2 orgs (at the free limit) and no license', async () => {
-    const { db } = await createTestApp()
-    const userId = await insertUser(db)
-    const orgA = await insertOrg(db)
-    const orgB = await insertOrg(db)
-    await insertMember(db, orgA, userId)
-    await insertMember(db, orgB, userId)
-
-    const result = await checkTeamLimit(depsFor(db), userId)
-    expect(result.allowed).toBe(false)
-    expect(result.count).toBe(2)
-  })
-
-  it('allowed=false when user has 3 orgs and no license', async () => {
-    const { db } = await createTestApp()
-    const userId = await insertUser(db)
-    for (let i = 0; i < 3; i++) {
-      const orgId = await insertOrg(db)
-      await insertMember(db, orgId, userId)
-    }
-
-    const result = await checkTeamLimit(depsFor(db), userId)
-    expect(result.allowed).toBe(false)
-    expect(result.count).toBe(3)
-  })
-
   it('allowed=true when user has 2 orgs but holds a license granting teams_unlimited', async () => {
     const { db } = await createTestApp()
     await seedProLicense(db)

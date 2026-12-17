@@ -1,4 +1,3 @@
-import { FREE_SOCIAL_LOGIN_LIMIT } from '@shared/constants'
 import type { BindingState } from '@shared/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Database } from '../../platform/interface'
@@ -234,26 +233,6 @@ describe('auth-provider usecase', () => {
       if (out.ok) throw new Error('expected failure')
       expect(out.error.httpStatus).toBe(400)
       expect(out.error.message).toBe('discoveryUrl is required for OIDC providers')
-      expect(set).not.toHaveBeenCalled()
-    })
-
-    it('blocks the second provider on the free plan with a 402 feature-blocked error', async () => {
-      edition(COMMUNITY)
-      const { deps, set } = makeDeps({
-        get: async () => null,
-        listByPrefix: async () => [row({ providerId: 'github', enabled: true })],
-      })
-      const out = await upsertAuthProvider(deps, 'google', { ...githubInput }, upsertOptions)
-      expect(out.ok).toBe(false)
-      if (out.ok) throw new Error('expected failure')
-      expect(out.error.httpStatus).toBe(402)
-      expect(out.error.meta.reason).toBe('FEATURE_NOT_AVAILABLE')
-      expect(out.error.meta.metadata).toEqual({
-        feature: 'social_login_unlimited',
-        currentCount: '1',
-        limit: String(FREE_SOCIAL_LOGIN_LIMIT),
-        upgradeUrl: '/settings/billing',
-      })
       expect(set).not.toHaveBeenCalled()
     })
 

@@ -23,7 +23,6 @@ import type { StorageQuotaUnit } from '@/components/admin/cloud-store-settings-s
 import { EmailConfigSection } from '@/components/admin/email-config-section'
 import { ImageDomainProviderSection } from '@/components/admin/image-domain-provider-section'
 import { InviteCodesSection } from '@/components/admin/invite-codes-section'
-import { ProBadge } from '@/components/ProBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
@@ -97,7 +96,6 @@ function SettingsItemCard({
   description,
   status,
   details,
-  proTooltip,
   editLabel,
   onEdit,
 }: {
@@ -106,7 +104,6 @@ function SettingsItemCard({
   description: ReactNode
   status: ReactNode
   details?: ReactNode
-  proTooltip?: string
   editLabel: string
   onEdit: () => void
 }) {
@@ -120,7 +117,6 @@ function SettingsItemCard({
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle className="text-sm leading-5">{title}</CardTitle>
-              {proTooltip && <ProBadge tooltip={proTooltip} />}
             </div>
             <CardDescription className="max-w-2xl leading-5">{description}</CardDescription>
             {details && <div className="text-sm text-muted-foreground">{details}</div>}
@@ -448,7 +444,6 @@ export function SettingsPage() {
                 label={hasWhiteLabel ? t('admin.auth.enabled') : t('common.disabled')}
               />
             }
-            proTooltip={t('admin.settings.identityProTooltip')}
             editLabel={t('common.edit')}
             onEdit={() => setSettingsDrawer('identity')}
           />
@@ -461,7 +456,6 @@ export function SettingsPage() {
             description={t('admin.settings.registrationDescription')}
             details={registrationDetails}
             status={<SettingsStatusBadge enabled={savedRegistrationsEnabled} label={registrationStatusLabel} />}
-            proTooltip={t('admin.settings.registrationUpgradeHint')}
             editLabel={t('common.edit')}
             onEdit={() => setSettingsDrawer('registration')}
           />
@@ -722,9 +716,6 @@ export function SettingsPage() {
             }}
           />
         </div>
-        {!hasOpenRegistration && (
-          <p className="text-xs text-muted-foreground">{t('admin.settings.registrationUpgradeHint')}</p>
-        )}
       </AdminFormDrawer>
 
       <AdminFormDrawer

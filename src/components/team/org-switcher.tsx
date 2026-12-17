@@ -1,10 +1,9 @@
-import { FREE_TEAM_LIMIT } from '@shared/constants'
 import { isPersonalOrgLike } from '@shared/org-slugs'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { Check, ChevronDown, Plus, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CreateTeamDialog, TeamLimitDialog } from '@/components/team/create-team-dialog'
+import { CreateTeamDialog } from '@/components/team/create-team-dialog'
 import { useSwitchWorkspace } from '@/components/team/use-switch-workspace'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -17,7 +16,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
-import { useEntitlement } from '@/hooks/useEntitlement'
 import { useActiveOrganization, useListOrganizations } from '@/lib/auth-client'
 import { getInitials } from '@/lib/format'
 
@@ -32,18 +30,15 @@ type Organization = {
 export function OrgSwitcher() {
   const { t } = useTranslation()
   const { data: activeOrg } = useActiveOrganization()
-  const { data: orgs, isPending: orgsLoading } = useListOrganizations()
-  const { hasFeature } = useEntitlement()
+  const { data: orgs } = useListOrganizations()
   const switchWorkspace = useSwitchWorkspace()
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const [createOpen, setCreateOpen] = useState(false)
-  const [upgradeOpen, setUpgradeOpen] = useState(false)
 
   const allOrgs = (orgs ?? []) as Organization[]
   const personalOrg = allOrgs.find(isPersonalOrgLike)
   const activeOrgId = activeOrg?.id ?? personalOrg?.id
-  const isAtLimit = !orgsLoading && !hasFeature('teams_unlimited') && allOrgs.length >= FREE_TEAM_LIMIT
 
   const isPersonal = !activeOrg || activeOrg.id === personalOrg?.id
   const personalName = personalOrg?.name || t('org.mySpace')
@@ -60,10 +55,6 @@ export function OrgSwitcher() {
   }
 
   function handleCreateTeam() {
-    if (isAtLimit) {
-      setUpgradeOpen(true)
-      return
-    }
     setCreateOpen(true)
   }
 
@@ -125,7 +116,6 @@ export function OrgSwitcher() {
           </DropdownMenuContent>
         </DropdownMenu>
         <CreateTeamDialog open={createOpen} onOpenChange={setCreateOpen} />
-        <TeamLimitDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} />
       </SidebarMenuItem>
     </SidebarMenu>
   )

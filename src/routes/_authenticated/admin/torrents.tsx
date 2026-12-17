@@ -11,8 +11,6 @@ import { ConfirmActionDialog } from '@/components/admin/confirm-action-dialog'
 import { TorrentSettingsDrawer } from '@/components/admin/torrent-settings-drawer'
 import { LoadErrorAlert } from '@/components/errors/load-error-alert'
 import { CursorPagination } from '@/components/list/cursor-pagination'
-import { ProBadge } from '@/components/ProBadge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -53,7 +51,6 @@ export function AdminTorrentsPage() {
       <AdminPageHeader
         title={t('admin.torrents.title')}
         description={t('admin.torrents.description')}
-        badge={<ProBadge tooltip={t('admin.torrents.proTooltip')} />}
         actions={
           enabled ? (
             <Button variant="outline" onClick={() => setSettingsOpen(true)} disabled={!settingsQuery.data}>
@@ -64,14 +61,7 @@ export function AdminTorrentsPage() {
         }
       />
 
-      {entitlementLoading ? null : !enabled ? (
-        <UpgradeHint
-          feature="torrents"
-          title={t('admin.torrents.upgradeTitle')}
-          description={t('admin.torrents.upgradeDescription')}
-          actionLabel={t('admin.torrents.upgradeButton')}
-        />
-      ) : (
+      {entitlementLoading || !enabled ? null : (
         <>
           <CacheSettingsSummary settings={settingsQuery.data} />
           <TorrentTable />

@@ -8,7 +8,6 @@ import { toast } from 'sonner'
 import { AdminFormDrawer, AdminFormField, AdminSwitchField } from '@/components/admin/admin-form-drawer'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { DATA_UNITS, DataAmountInput, type DataUnit } from '@/components/admin/data-amount-input'
-import { ProBadge } from '@/components/ProBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -309,59 +308,57 @@ function DownloaderSettingsDrawer({
         />
       </AdminFormField>
 
-      <AdminSwitchField
-        id="remoteDownloadCreditBillingEnabled"
-        label={
-          <>
-            <span>{t('admin.downloaders.billingEnabled')}</span>
-            <ProBadge className="px-1.5 py-0 text-[10px] leading-4" />
-          </>
-        }
-        help={t('admin.downloaders.billingEnabledHint')}
-        description={hasTrafficBilling ? undefined : t('admin.downloaders.billingBusinessOnly')}
-        disabled={!hasTrafficBilling}
-        checked={form.enabled}
-        onCheckedChange={(enabled) => onFormChange({ ...form, enabled: hasTrafficBilling && enabled })}
-      />
-
-      <AdminFormField
-        id="remoteDownloadCreditUnitValue"
-        error={errorFor('unitValue')}
-        label={t('admin.downloaders.billingUnit')}
-        required={hasTrafficBilling && form.enabled}
-      >
-        <div>
-          <DataAmountInput
-            id="remoteDownloadCreditUnitValue"
-            min={1}
-            placeholder={t('admin.downloaders.billingUnitPlaceholder')}
-            value={form.unitValue}
-            unit={form.unit}
-            disabled={billingFieldsDisabled}
-            required={hasTrafficBilling && form.enabled}
-            onValueChange={(unitValue) => onFormChange({ ...form, unitValue })}
-            onUnitChange={(unit) => onFormChange({ ...form, unit })}
+      {hasTrafficBilling && (
+        <>
+          <AdminSwitchField
+            id="remoteDownloadCreditBillingEnabled"
+            label={t('admin.downloaders.billingEnabled')}
+            help={t('admin.downloaders.billingEnabledHint')}
+            disabled={!hasTrafficBilling}
+            checked={form.enabled}
+            onCheckedChange={(enabled) => onFormChange({ ...form, enabled: hasTrafficBilling && enabled })}
           />
-        </div>
-      </AdminFormField>
 
-      <AdminFormField
-        id="remoteDownloadCreditPerUnit"
-        error={errorFor('credits')}
-        label={t('admin.downloaders.billingCredits')}
-        required={hasTrafficBilling && form.enabled}
-      >
-        <Input
-          type="number"
-          min={1}
-          step={1}
-          value={form.credits}
-          placeholder={t('admin.downloaders.billingCreditsPlaceholder')}
-          disabled={billingFieldsDisabled}
-          onChange={(event) => onFormChange({ ...form, credits: event.target.value })}
-          className="w-48"
-        />
-      </AdminFormField>
+          <AdminFormField
+            id="remoteDownloadCreditUnitValue"
+            error={errorFor('unitValue')}
+            label={t('admin.downloaders.billingUnit')}
+            required={hasTrafficBilling && form.enabled}
+          >
+            <div>
+              <DataAmountInput
+                id="remoteDownloadCreditUnitValue"
+                min={1}
+                placeholder={t('admin.downloaders.billingUnitPlaceholder')}
+                value={form.unitValue}
+                unit={form.unit}
+                disabled={billingFieldsDisabled}
+                required={hasTrafficBilling && form.enabled}
+                onValueChange={(unitValue) => onFormChange({ ...form, unitValue })}
+                onUnitChange={(unit) => onFormChange({ ...form, unit })}
+              />
+            </div>
+          </AdminFormField>
+
+          <AdminFormField
+            id="remoteDownloadCreditPerUnit"
+            error={errorFor('credits')}
+            label={t('admin.downloaders.billingCredits')}
+            required={hasTrafficBilling && form.enabled}
+          >
+            <Input
+              type="number"
+              min={1}
+              step={1}
+              value={form.credits}
+              placeholder={t('admin.downloaders.billingCreditsPlaceholder')}
+              disabled={billingFieldsDisabled}
+              onChange={(event) => onFormChange({ ...form, credits: event.target.value })}
+              className="w-48"
+            />
+          </AdminFormField>
+        </>
+      )}
     </AdminFormDrawer>
   )
 }

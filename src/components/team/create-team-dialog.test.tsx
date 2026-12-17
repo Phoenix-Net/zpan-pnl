@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CreateTeamDialog, TeamLimitDialog } from './create-team-dialog'
+import { CreateTeamDialog } from './create-team-dialog'
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
@@ -45,10 +45,6 @@ vi.mock('sonner', () => ({
 vi.mock('@/lib/auth-client', () => ({
   authClient: { organization: { create: mocks.create } },
   setActive: mocks.setActive,
-}))
-
-vi.mock('@/components/UpgradeHint', () => ({
-  UpgradeHint: ({ feature }: { feature: string }) => <div data-testid="upgrade-hint">{feature}</div>,
 }))
 
 vi.mock('@/components/ui/dialog', () => ({
@@ -96,13 +92,5 @@ describe('CreateTeamDialog', () => {
     expect(mocks.onOpenChange).toHaveBeenCalledWith(false)
     expect(mocks.setActive).toHaveBeenCalledWith({ organizationId: 'new-team' })
     expect(mocks.navigate).toHaveBeenCalledWith({ to: '/files' })
-  })
-})
-
-describe('TeamLimitDialog', () => {
-  it('renders the team upgrade hint', () => {
-    const view = render(<TeamLimitDialog open onOpenChange={mocks.onOpenChange} />)
-
-    expect(view.getByTestId('upgrade-hint').textContent).toBe('teams_unlimited')
   })
 })

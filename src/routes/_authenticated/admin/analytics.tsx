@@ -47,8 +47,6 @@ import {
   YAxis,
 } from 'recharts'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
-import { ProBadge } from '@/components/ProBadge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
@@ -168,7 +166,6 @@ export function OverviewPage() {
       <AdminPageHeader
         title={t('admin.analytics.title')}
         description={t('admin.analytics.description')}
-        badge={<ProBadge />}
         action={<DateRangePicker value={range} onChange={setRange} />}
       />
       <div className="flex flex-col gap-4">
@@ -180,14 +177,7 @@ export function OverviewPage() {
             locked={!hasAnalytics && !entitlementLoading}
             onToggle={() => toggleSection(section.id)}
           >
-            {!hasAnalytics ? (
-              <UpgradeHint
-                feature="analytics"
-                title={t('admin.analytics.upgrade.title')}
-                description={t('admin.analytics.upgrade.description')}
-                actionLabel={t('admin.analytics.upgrade.action')}
-              />
-            ) : section.id === 'growth' ? (
+            {!hasAnalytics ? null : section.id === 'growth' ? (
               <QueryState query={growthQuery}>{(data) => <GrowthSection stats={data} />}</QueryState>
             ) : section.id === 'storage' ? (
               <QueryState query={storageQuery}>{(data) => <StorageSection stats={data} />}</QueryState>
