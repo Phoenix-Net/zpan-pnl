@@ -36,6 +36,7 @@ const brandingConfigSchema = z
     favicon_url: z.string().nullable(),
     wordmark_text: z.string().nullable(),
     hide_powered_by: z.boolean(),
+    signin_background_url: z.string().nullable(),
     theme: z.object({
       mode: z.string(),
       preset: z.string(),
@@ -57,6 +58,7 @@ const VALID_RESET_FIELDS = new Set<BrandingField>([
   'favicon',
   'wordmark_text',
   'hide_powered_by',
+  'signin_background',
   'theme',
   'theme_mode',
   'theme_preset',
@@ -133,7 +135,7 @@ const updateRoute = authRoute(
     method: 'put',
     path: '/',
     middleware: [requireFeature('white_label')] as const,
-    // Body is multipart/form-data (logo/favicon files + theme fields); parsed
+    // Body is multipart/form-data (logo/favicon/signin_background files + theme fields); parsed
     // directly in the handler rather than via a request schema (the form validator
     // conflicts with formData()).
     responses: {
@@ -182,10 +184,13 @@ export const brandingAdmin = createRouter()
     const hidePoweredByRaw = form.get('hide_powered_by')
     const logoFile = form.get('logo')
     const faviconFile = form.get('favicon')
+    const signinBackgroundFile = form.get('signin_background')
 
     const result = await applyBrandingUpdate(c.get('deps'), {
       logoFile: logoFile instanceof File && logoFile.size > 0 ? logoFile : null,
       faviconFile: faviconFile instanceof File && faviconFile.size > 0 ? faviconFile : null,
+      signinBackgroundFile:
+        signinBackgroundFile instanceof File && signinBackgroundFile.size > 0 ? signinBackgroundFile : null,
       wordmarkText: typeof wordmarkRaw === 'string' ? wordmarkRaw : null,
       hidePoweredBy: hidePoweredByRaw !== null ? hidePoweredByRaw === 'true' || hidePoweredByRaw === '1' : null,
       theme: themeUpdate.values,

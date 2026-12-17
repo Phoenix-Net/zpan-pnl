@@ -834,6 +834,8 @@ export interface BrandingConfig {
   favicon_url: string | null
   wordmark_text: string | null
   hide_powered_by: boolean
+  /** The sign-in page's background image, a versioned URL on this server; null when none is set. */
+  signin_background_url: string | null
   theme: BrandingThemeConfig
 }
 
@@ -852,4 +854,10 @@ export type BrandingThemeField =
   | 'theme_signin_background'
   | 'theme_wordmark'
 
-export type BrandingField = 'logo' | 'favicon' | 'wordmark_text' | 'hide_powered_by' | BrandingThemeField
+export type BrandingField =
+  | 'logo'
+  | 'favicon'
+  | 'wordmark_text'
+  | 'hide_powered_by'
+  | 'signin_background'
+  | BrandingThemeField

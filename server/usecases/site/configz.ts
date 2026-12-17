@@ -45,6 +45,7 @@ function brandingView(config: Awaited<ReturnType<typeof readBranding>>): SiteBra
     faviconUrl: config.favicon_url,
     wordmark: config.wordmark_text,
     hidePoweredBy: config.hide_powered_by,
+    signinBackgroundUrl: config.signin_background_url,
     theme: {
       mode: config.theme.mode,
       preset: config.theme.preset,

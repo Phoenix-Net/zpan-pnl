@@ -5810,10 +5810,11 @@ type BackgroundJobPage struct {
 
 // BrandingConfig defines model for BrandingConfig.
 type BrandingConfig struct {
-	FaviconUrl    *string `json:"favicon_url"`
-	HidePoweredBy bool    `json:"hide_powered_by"`
-	LogoUrl       *string `json:"logo_url"`
-	Theme         struct {
+	FaviconUrl          *string `json:"favicon_url"`
+	HidePoweredBy       bool    `json:"hide_powered_by"`
+	LogoUrl             *string `json:"logo_url"`
+	SigninBackgroundUrl *string `json:"signin_background_url"`
+	Theme               struct {
 		Configured bool `json:"configured"`
 		Custom     *struct {
 			CanvasColor        string `json:"canvas_color"`
@@ -7106,10 +7107,11 @@ type SignupMode string
 
 // SiteBranding defines model for SiteBranding.
 type SiteBranding struct {
-	FaviconUrl    *string `json:"faviconUrl"`
-	HidePoweredBy bool    `json:"hidePoweredBy"`
-	LogoUrl       *string `json:"logoUrl"`
-	Theme         struct {
+	FaviconUrl          *string `json:"faviconUrl"`
+	HidePoweredBy       bool    `json:"hidePoweredBy"`
+	LogoUrl             *string `json:"logoUrl"`
+	SigninBackgroundUrl *string `json:"signinBackgroundUrl"`
+	Theme               struct {
 		Configured bool                  `json:"configured"`
 		Custom     *BrandingThemeValues  `json:"custom"`
 		Mode       SiteBrandingThemeMode `json:"mode"`

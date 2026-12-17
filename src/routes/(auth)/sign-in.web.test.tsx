@@ -3,7 +3,12 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-type Branding = { logo_url: string | null; wordmark_text: string | null; hide_powered_by: boolean }
+type Branding = {
+  logo_url: string | null
+  wordmark_text: string | null
+  hide_powered_by: boolean
+  signin_background_url?: string | null
+}
 
 const state = vi.hoisted(() => ({
   config: undefined as SiteConfig | undefined,
@@ -115,6 +120,30 @@ describe('sign-in backdrop and wordmark hooks [spec: branding/signin-style]', ()
   it('gives the signed-out canvas the backdrop that branding draws on', () => {
     const { container } = render(<AuthLayout>content</AuthLayout>)
     expect(container.firstElementChild?.classList.contains('zpan-auth-backdrop')).toBe(true)
+  })
+})
+
+describe('sign-in background image [spec: branding/signin-background-image]', () => {
+  it('draws nothing extra without an image', () => {
+    const { container } = render(<AuthLayout>content</AuthLayout>)
+    expect(screen.queryByTestId('signin-background')).toBeNull()
+    expect(container.firstElementChild?.hasAttribute('data-zpan-signin-image')).toBe(false)
+  })
+
+  it('fills the page behind the card with the branded image and marks the backdrop to drop its pattern', () => {
+    state.branding = {
+      logo_url: null,
+      wordmark_text: null,
+      hide_powered_by: false,
+      signin_background_url: '/api/branding/signin-background?v=abc',
+    }
+    const { container } = render(<AuthLayout>content</AuthLayout>)
+    const layer = screen.getByTestId('signin-background')
+    expect(layer.getAttribute('aria-hidden')).toBe('true')
+    expect(layer.querySelector<HTMLElement>('.bg-cover')?.style.backgroundImage).toContain(
+      '/api/branding/signin-background?v=abc',
+    )
+    expect(container.firstElementChild?.hasAttribute('data-zpan-signin-image')).toBe(true)
   })
 })
 

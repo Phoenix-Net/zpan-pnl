@@ -46,6 +46,7 @@ import { adminSiteInvitations, publicSiteInvitations } from './http/site/invitat
 import { adminInviteCodes, publicInviteCodes } from './http/site/invite-codes'
 import { licensing, licensingAdmin } from './http/site/licensing'
 import { siteSettings } from './http/site/settings'
+import { serveSigninBackground } from './http/site/signin-background'
 import storages from './http/site/storages'
 import system from './http/site/system'
 import { adminTorrentSettings, adminTorrents } from './http/site/torrents'
@@ -360,6 +361,8 @@ export function createApp(platform: Platform, auth: Auth, deps: Deps = createDep
   app.route('/api/configz', configz)
   // Self-hosted avatar blobs (CF + AVATARS R2 binding, no AVATARS_PUBLIC_URL). Public.
   app.get('/api/avatar-blobs/:scope/:id', serveAvatarBlob)
+  // The sign-in page's branded background image. Public: the sign-in page shows it before anyone signs in.
+  app.get('/api/branding/signin-background', serveSigninBackground)
   app.route('/r', redirect)
   app.route('/api/teams', publicTeams)
   app.route('/api/site/invitations', publicSiteInvitations)

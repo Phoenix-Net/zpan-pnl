@@ -1794,6 +1794,7 @@ export type { BrandingConfig, BrandingField, BrandingThemeMode, BrandingThemePre
 export async function saveBranding(data: {
   logo?: File | null
   favicon?: File | null
+  signin_background?: File | null
   wordmark_text?: string
   hide_powered_by?: boolean
   theme_mode?: BrandingThemeMode
@@ -1804,6 +1805,7 @@ export async function saveBranding(data: {
   const form = new FormData()
   if (data.logo) form.set('logo', data.logo)
   if (data.favicon) form.set('favicon', data.favicon)
+  if (data.signin_background) form.set('signin_background', data.signin_background)
   // Empty string is submitted as an explicit clear; server treats it as setting wordmark to "".
   // Use resetBrandingField('wordmark_text') to fully remove the key.
   if (data.wordmark_text !== undefined) form.set('wordmark_text', data.wordmark_text)

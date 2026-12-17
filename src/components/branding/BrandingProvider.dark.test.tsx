@@ -13,6 +13,7 @@ vi.mock('@/hooks/use-site-config', () => ({
     isLoading: false,
     data: siteConfig.theme
       ? {
+          site: { name: 'ZPan' },
           branding: {
             logoUrl: null,
             faviconUrl: null,

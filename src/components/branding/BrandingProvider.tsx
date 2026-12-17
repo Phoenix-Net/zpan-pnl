@@ -24,6 +24,7 @@ const defaultBranding: BrandingConfig = {
   favicon_url: null,
   wordmark_text: null,
   hide_powered_by: false,
+  signin_background_url: null,
   theme: {
     mode: 'preset',
     preset: 'default',
@@ -60,6 +61,14 @@ function applyFavicon(url: string | null) {
   if (url) link.removeAttribute('type')
   else link.type = 'image/png'
   link.href = url ?? '/favicon.png'
+}
+
+// index.html ships with "ZPan" as the title; once site config loads, the tab
+// shows the admin-configured site name instead.
+const DEFAULT_TITLE = 'ZPan'
+
+export function applyTitle(siteName: string | null | undefined) {
+  document.title = siteName?.trim() || DEFAULT_TITLE
 }
 
 function themedDarkValue(value: string) {
@@ -107,13 +116,17 @@ function effectiveThemeValues(theme: BrandingThemeConfig) {
   return BRANDING_THEME_PRESETS[theme.preset]
 }
 
-function BrandingEffects({ branding }: { branding: BrandingConfig }) {
+function BrandingEffects({ branding, siteName }: { branding: BrandingConfig; siteName: string | undefined }) {
   const theme = branding.theme
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
 
   useEffect(() => {
     applyFavicon(branding.favicon_url)
   }, [branding.favicon_url])
+
+  useEffect(() => {
+    if (siteName !== undefined) applyTitle(siteName)
+  }, [siteName])
 
   useEffect(() => {
     const observer = new MutationObserver(() => setDark(document.documentElement.classList.contains('dark')))
@@ -143,6 +156,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
         favicon_url: data.branding.faviconUrl,
         wordmark_text: data.branding.wordmark,
         hide_powered_by: data.branding.hidePoweredBy,
+        signin_background_url: data.branding.signinBackgroundUrl,
         theme: {
           mode: data.branding.theme.mode,
           preset: data.branding.theme.preset,
@@ -163,7 +177,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   return (
     <BrandingCtx.Provider value={{ branding, isLoading }}>
-      <BrandingEffects branding={branding} />
+      <BrandingEffects branding={branding} siteName={data?.site.name} />
       {children}
     </BrandingCtx.Provider>
   )

@@ -5,17 +5,35 @@ import { useAuthBrand } from '@/components/auth/auth-brand'
 import { PreferenceControls } from '@/components/layout/preference-controls'
 import { Button } from '@/components/ui/button'
 
-/** The page behind every auth card: the canvas, language and theme in the corner, and what the site runs on. */
+/**
+ * The page behind every auth card: the canvas (or the branded background image, which
+ * replaces the style's pattern), language and theme in the corner, and what the site runs on.
+ */
 export function AuthLayout({ children }: { children: ReactNode }) {
-  const { showPoweredBy } = useAuthBrand()
+  const { showPoweredBy, backgroundUrl } = useAuthBrand()
   return (
-    <div className="zpan-auth-backdrop flex min-h-dvh flex-col bg-canvas">
+    <div
+      className="zpan-auth-backdrop relative isolate flex min-h-dvh flex-col bg-canvas"
+      data-zpan-signin-image={backgroundUrl ? '' : undefined}
+    >
+      {backgroundUrl && (
+        <div aria-hidden="true" data-testid="signin-background" className="absolute inset-0 -z-10">
+          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${backgroundUrl}")` }} />
+          <div className="absolute inset-0 bg-black/15 dark:bg-black/45" />
+        </div>
+      )}
       <header className="flex justify-end p-2 sm:p-4">
         <PreferenceControls />
       </header>
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-10">{children}</main>
       {showPoweredBy && (
-        <footer className="px-4 pb-6 text-center text-xs text-muted-foreground">
+        <footer
+          className={
+            backgroundUrl
+              ? 'px-4 pb-6 text-center text-xs text-white/80 [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]'
+              : 'px-4 pb-6 text-center text-xs text-muted-foreground'
+          }
+        >
           <Trans
             i18nKey="common.poweredBy"
             components={{
@@ -25,7 +43,11 @@ export function AuthLayout({ children }: { children: ReactNode }) {
                   href="https://github.com/saltbo/zpan"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-foreground/70 transition-colors hover:text-foreground"
+                  className={
+                    backgroundUrl
+                      ? 'text-white transition-colors hover:text-white/80'
+                      : 'text-foreground/70 transition-colors hover:text-foreground'
+                  }
                 />
               ),
             }}

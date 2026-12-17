@@ -101,6 +101,18 @@ Feature: Branding
     When an admin resets the theme
     Then every style option returns to its default level
 
+  @branding/site-name-title @web
+  Scenario: The browser tab shows the site name
+    Given an admin set the site name
+    When any page loads
+    Then the browser tab title is the site name, or ZPan when the name is blank
+
+  @branding/hide-powered-by-admin @web
+  Scenario: An admin hides the "Powered by ZPan" credit
+    Given an admin editing branding
+    When they turn on hide "Powered by ZPan" and save
+    Then the credit no longer shows on sign-in, public and app pages
+
   @branding/style-applied @web
   Scenario: The site's style levels shape every page
     Given a site with saved style levels
@@ -168,6 +180,26 @@ Feature: Branding
     When they upload a favicon larger than 64KB
     Then the API responds 413
 
+  @branding/signin-background-upload @api
+  Scenario: A sign-in background image is served from its own URL
+    Given an admin with Pro
+    When they upload a JPEG, PNG or WebP sign-in background
+    Then the public branding links to a versioned URL on this server, not the image bytes
+    And anyone can fetch that URL and gets the uploaded image back, cached for good
+
+  @branding/signin-background-limits @api
+  Scenario: The sign-in background's type and size are validated
+    Given an admin with Pro
+    When they upload a sign-in background that is not a JPEG, PNG or WebP, or is larger than 1.5MB
+    Then the API responds 400 or 413 and names the signin_background field
+
+  @branding/signin-background-reset @api
+  Scenario: The sign-in background can be removed
+    Given a stored sign-in background
+    When an admin resets the signin_background field
+    Then the public branding no longer links to an image
+    And its URL answers 404
+
   @branding/admin-only @api
   Scenario: Only admins update branding
     Given a non-admin user
@@ -185,6 +217,18 @@ Feature: Branding
     Given an admin with Pro
     When they submit an invalid color, a custom theme missing a color, a wordmark that is too long, or a logo or favicon of the wrong type or size
     Then the API rejects it and names the submitted field that caused it
+
+  @branding/signin-background-image @web
+  Scenario: The signed-out pages show the branded background image
+    Given branding with a sign-in background image
+    When a visitor opens a signed-out page
+    Then the image fills the page behind the card, in place of the sign-in style's pattern
+
+  @branding/signin-background-admin @web
+  Scenario: An admin uploads the sign-in background in the branding drawer
+    Given an admin editing branding
+    When they pick a sign-in background image and save
+    Then the image is sent with the branding save
 
   @branding/auth-pages @web
   Scenario: Sign-in carries the site's logo and name

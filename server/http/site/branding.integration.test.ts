@@ -5,6 +5,8 @@ import { adminHeaders, authedHeaders, createTestApp, seedProLicense as seedProLi
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+type RejectionBody = { error: { message: string; details: { metadata?: { field?: string } }[] } }
+
 async function seedProLicense(db: Awaited<ReturnType<typeof createTestApp>>['db']) {
   await seedProLicenseRow(db)
 }
@@ -336,6 +338,66 @@ describe('DELETE /api/site/settings/branding/:field', () => {
     const { app } = await createTestApp()
     const res = await app.request('/api/site/settings/branding/logo', { method: 'DELETE' })
     expect(res.status).toBe(401)
+  })
+
+  it('serves an uploaded sign-in background from a versioned URL [spec: branding/signin-background-upload]', async () => {
+    const { app, db } = await createTestApp()
+    const headers = await adminHeaders(app)
+    await seedProLicense(db)
+
+    const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])
+    const form = new FormData()
+    form.set('signin_background', new File([bytes], 'bg.jpg', { type: 'image/jpeg' }))
+
+    const res = await app.request('/api/site/settings/branding', { method: 'PUT', headers, body: form })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as BrandingConfig
+    expect(body.signin_background_url).toMatch(/^\/api\/branding\/signin-background\?v=[a-z0-9]+$/)
+
+    const publicBranding = await getPublicBranding(app)
+    expect(publicBranding.signinBackgroundUrl).toBe(body.signin_background_url)
+    // The configz payload carries the short URL, never the image itself.
+    expect(JSON.stringify(publicBranding)).not.toContain('base64')
+
+    const image = await app.request(body.signin_background_url as string)
+    expect(image.status).toBe(200)
+    expect(image.headers.get('content-type')).toBe('image/jpeg')
+    expect(image.headers.get('cache-control')).toContain('immutable')
+    expect(new Uint8Array(await image.arrayBuffer())).toEqual(bytes)
+  })
+
+  it('validates the sign-in background type and size [spec: branding/signin-background-limits]', async () => {
+    const { app, db } = await createTestApp()
+    const headers = await adminHeaders(app)
+    await seedProLicense(db)
+
+    const svgForm = new FormData()
+    svgForm.set('signin_background', new File(['<svg></svg>'], 'bg.svg', { type: 'image/svg+xml' }))
+    const badType = await app.request('/api/site/settings/branding', { method: 'PUT', headers, body: svgForm })
+    expect(badType.status).toBe(400)
+    expect(((await badType.json()) as RejectionBody).error.details[0]?.metadata?.field).toBe('signin_background')
+
+    const bigForm = new FormData()
+    bigForm.set('signin_background', new File([new Uint8Array(1536 * 1024 + 1)], 'bg.png', { type: 'image/png' }))
+    const tooLarge = await app.request('/api/site/settings/branding', { method: 'PUT', headers, body: bigForm })
+    expect(tooLarge.status).toBe(413)
+    expect(((await tooLarge.json()) as RejectionBody).error.details[0]?.metadata?.field).toBe('signin_background')
+
+    expect((await getPublicBranding(app)).signinBackgroundUrl).toBeNull()
+  })
+
+  it('removes the sign-in background on reset [spec: branding/signin-background-reset]', async () => {
+    const { app, db } = await createTestApp()
+    const headers = await adminHeaders(app)
+    await seedProLicense(db)
+    const form = new FormData()
+    form.set('signin_background', new File([new Uint8Array([1, 2, 3])], 'bg.webp', { type: 'image/webp' }))
+    await app.request('/api/site/settings/branding', { method: 'PUT', headers, body: form })
+
+    const res = await app.request('/api/site/settings/branding/signin_background', { method: 'DELETE', headers })
+    expect(res.status).toBe(204)
+    expect((await getPublicBranding(app)).signinBackgroundUrl).toBeNull()
+    expect((await app.request('/api/branding/signin-background')).status).toBe(404)
   })
 
   it('resets a text field [spec: branding/reset-field]', async () => {

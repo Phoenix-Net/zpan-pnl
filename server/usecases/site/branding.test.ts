@@ -7,11 +7,15 @@ import {
   type BrandingUpdateInput,
   MAX_FAVICON_SIZE,
   MAX_LOGO_SIZE,
+  MAX_SIGNIN_BACKGROUND_SIZE,
   readBranding,
+  readSigninBackground,
   resetBranding,
   resetBrandingTheme,
+  SIGNIN_BACKGROUND_IMAGE_KEY,
   setBrandingField,
   uploadBrandingImage,
+  uploadSigninBackground,
 } from './branding'
 
 function makeDeps(overrides: { options?: Map<string, string> } = {}) {
@@ -24,7 +28,8 @@ function makeDeps(overrides: { options?: Map<string, string> } = {}) {
     store.delete(key)
   })
   const listByPrefix = vi.fn(async (_prefix: string) => [...store].map(([key, value]) => ({ key, value })))
-  const systemOptions = { set, delete: del, listByPrefix } as unknown as SystemOptionsRepo
+  const getValue = vi.fn(async (key: string) => store.get(key) ?? null)
+  const systemOptions = { set, delete: del, listByPrefix, getValue } as unknown as SystemOptionsRepo
 
   const deps: BrandingDeps = { systemOptions }
   return { deps, store, set, del, listByPrefix }
@@ -34,6 +39,7 @@ function baseUpdate(over: Partial<BrandingUpdateInput> = {}): BrandingUpdateInpu
   return {
     logoFile: null,
     faviconFile: null,
+    signinBackgroundFile: null,
     wordmarkText: null,
     hidePoweredBy: null,
     theme: {},
@@ -56,6 +62,7 @@ describe('readBranding', () => {
       favicon_url: null,
       wordmark_text: null,
       hide_powered_by: false,
+      signin_background_url: null,
       theme: {
         mode: 'preset',
         preset: 'default',
@@ -378,5 +385,54 @@ describe('resetBranding', () => {
     const { deps, del } = makeDeps()
     await resetBranding(deps, { field: 'logo' })
     expect(del).toHaveBeenCalledWith(BRANDING_KEYS.logo)
+  })
+
+  it('removes both the sign-in background bytes and its version', async () => {
+    const { deps, store } = makeDeps()
+    await uploadSigninBackground(deps, imageFile('image/jpeg'))
+    await resetBranding(deps, { field: 'signin_background' })
+    expect(store.has(SIGNIN_BACKGROUND_IMAGE_KEY)).toBe(false)
+    expect(store.has(BRANDING_KEYS.signin_background_version)).toBe(false)
+    expect((await readBranding(deps)).signin_background_url).toBeNull()
+  })
+})
+
+describe('sign-in background', () => {
+  it('rejects an svg with 400 and a file over the cap with 413', async () => {
+    const { deps, store } = makeDeps()
+    expect(await uploadSigninBackground(deps, imageFile('image/svg+xml'))).toMatchObject({ ok: false, status: 400 })
+    expect(await uploadSigninBackground(deps, imageFile('image/png', MAX_SIGNIN_BACKGROUND_SIZE + 1))).toMatchObject({
+      ok: false,
+      status: 413,
+    })
+    expect(store.size).toBe(0)
+  })
+
+  it('keeps the bytes out of the branding prefix and links them by version', async () => {
+    const { deps, store } = makeDeps()
+    const result = await uploadSigninBackground(deps, imageFileFrom('image/webp', new Uint8Array([7, 8, 9])))
+    expect(result.ok).toBe(true)
+    expect(SIGNIN_BACKGROUND_IMAGE_KEY.startsWith('branding_')).toBe(false)
+    const version = store.get(BRANDING_KEYS.signin_background_version)
+    expect(version).toBeTruthy()
+    expect((await readBranding(deps)).signin_background_url).toBe(`/api/branding/signin-background?v=${version}`)
+    expect(await readSigninBackground(deps)).toEqual({ contentType: 'image/webp', bytes: new Uint8Array([7, 8, 9]) })
+  })
+
+  it('reads nothing when no image is stored', async () => {
+    const { deps } = makeDeps()
+    expect(await readSigninBackground(deps)).toBeNull()
+  })
+
+  it('is uploaded through applyBrandingUpdate and listed as changed', async () => {
+    const { deps } = makeDeps()
+    const outcome = await applyBrandingUpdate(deps, baseUpdate({ signinBackgroundFile: imageFile('image/jpeg') }))
+    expect(outcome).toMatchObject({ ok: true, changedFields: ['signin_background'] })
+  })
+
+  it('names signin_background when its upload is rejected', async () => {
+    const { deps } = makeDeps()
+    const outcome = await applyBrandingUpdate(deps, baseUpdate({ signinBackgroundFile: imageFile('image/gif') }))
+    expect(outcome).toMatchObject({ ok: false, status: 400, field: 'signin_background' })
   })
 })
