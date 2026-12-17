@@ -65,6 +65,13 @@ Feature: Auth providers
     When they turn on letting new users sign up with it and save
     Then the setting is sent with the provider
 
+  @auth-providers/keep-masked-secret @api
+  Scenario: Editing a provider without retyping its secret keeps the secret
+    Given a provider with a stored client secret
+    When an admin saves it again with the masked secret the form showed
+    Then the stored secret is unchanged
+    And a newly typed secret still replaces it
+
   @auth-providers/admin-only @api
   Scenario: Only admins manage providers
     Given a non-admin user

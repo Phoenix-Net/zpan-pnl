@@ -170,9 +170,16 @@ export async function upsertAuthProvider(
     ...(allowSignUp ? { allowSignUp: true } : {}),
   }
   const key = optionKey(providerId)
+  const existing = await deps.systemOptions.get(key)
+
+  // The edit form shows the secret masked and saves what it shows: the mask of the
+  // stored secret means "unchanged", so it must not overwrite the real one.
+  const stored = existing ? parseProviderConfig(existing.value) : null
+  if (stored?.clientSecret && config.clientSecret === maskSecret(stored.clientSecret)) {
+    config.clientSecret = stored.clientSecret
+  }
   const value = JSON.stringify(config)
 
-  const existing = await deps.systemOptions.get(key)
   if (existing) {
     await deps.systemOptions.set(key, value)
   } else {
