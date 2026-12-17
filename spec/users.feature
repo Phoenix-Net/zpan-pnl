@@ -46,6 +46,18 @@ Feature: User administration
     When an admin removes them
     Then the user is removed
 
+  @users/set-role @api
+  Scenario: Admins promote a member to admin and demote them again
+    Given an existing member
+    When an admin gives them the admin role, then the user role
+    Then their site role follows, and each change is audited
+
+  @users/set-role-guard @api
+  Scenario: Role changes are limited to known roles and other users
+    Given an admin and a member
+    When the admin sets an unknown role, or changes their own role
+    Then the change is refused and no role changes
+
   @users/grant-entitlement @api
   Scenario: Admins grant a storage entitlement
     Given a user with a personal org

@@ -158,6 +158,10 @@ export async function adminResetTwoFactor(userId: string): Promise<void> {
   )
 }
 
+export async function adminSetUserRole(userId: string, role: 'admin' | 'user'): Promise<void> {
+  unwrapAuthFetch(await authClient.admin.setRole({ userId, role }))
+}
+
 export async function adminRemoveUser(userId: string): Promise<void> {
   unwrapAuthFetch(await authClient.admin.removeUser({ userId }))
 }

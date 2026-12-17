@@ -320,11 +320,17 @@ const _INVITE_CODE_ERRORS: Record<string, string> = {
 // Admin user disable/enable/delete now run through better-auth's admin plugin, so
 // the activity audit that the old /api/users usecases emitted is reattached here
 // via a better-auth after-hook — keyed by endpoint path so it fires only for
-// these three actions, with the acting admin as the recorded actor.
+// these actions, with the acting admin as the recorded actor.
 const ADMIN_USER_AUDIT: Record<string, { action: string; status?: 'active' | 'disabled' }> = {
   '/admin/ban-user': { action: 'user_disable', status: 'disabled' },
   '/admin/unban-user': { action: 'user_enable', status: 'active' },
   '/admin/remove-user': { action: 'user_delete' },
+  '/admin/set-role': { action: 'user_role_update' },
+}
+
+/** The site roles an administrator can give: `admin`, or `user` for a member. */
+export function isSiteRole(value: unknown): value is 'admin' | 'user' {
+  return value === 'admin' || value === 'user'
 }
 
 const ORGANIZATION_AUDIT_ACTIONS: Record<string, string> = {
@@ -623,6 +629,17 @@ export async function createAuth(
         if (ctx.path === '/delete-user') {
           throw new APIError('FORBIDDEN', { message: 'Self-service account deletion is not available' })
         }
+        if (ctx.path === '/admin/set-role') {
+          const body = ctx.body as Record<string, unknown> | undefined
+          if (!isSiteRole(body?.role)) {
+            throw new APIError('BAD_REQUEST', { message: 'Role must be admin or user' })
+          }
+          const session = await getSessionFromCtx(ctx)
+          if (session?.user.id && session.user.id === body?.userId) {
+            throw new APIError('BAD_REQUEST', { message: 'Ask another administrator to change your own role' })
+          }
+          return
+        }
         if (ctx.path === '/api-key/list') {
           const session = await getSessionFromCtx(ctx)
           if (session?.user.id) await normalizeLegacyApiKeysForUser(db, session.user.id)
@@ -794,7 +811,11 @@ export async function createAuth(
               targetType: 'user',
               targetId: targetUserId,
               targetName: targetUserId,
-              metadata: adminAudit.status ? { status: adminAudit.status } : undefined,
+              metadata: adminAudit.status
+                ? { status: adminAudit.status }
+                : adminAudit.action === 'user_role_update'
+                  ? { newRole: (ctx.body as { role?: string }).role }
+                  : undefined,
             }),
           )
           return
