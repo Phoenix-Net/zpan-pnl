@@ -50,9 +50,17 @@ This is a community fork of [saltbo/zpan](https://github.com/saltbo/zpan). Every
 - "Pro" badges, upgrade prompts, the edition ribbon, and the Licensing link in the admin sidebar
 - Cloudflare Workers CI jobs and deploy workflows. This fork deploys with Docker. The Workers runtime code is still in the tree, which keeps upstream merges painless.
 
+**Added:**
+
+- **Two-factor authentication (TOTP).** Optional and off by default. Users who sign in with a password can turn it on under *Settings → Password*: scan a QR code with any authenticator app (1Password, Bitwarden, Google Authenticator, Authy, …) and save the backup codes they're given.
+  - Sign-in then asks for a 6-digit code after the password. A backup code works once in its place, and a device can be trusted for 30 days.
+  - Social and OIDC sign-ins aren't asked for a code, since the provider handles that. API keys (WebDAV, downloaders) aren't affected.
+  - If a user loses both their authenticator and their backup codes, an admin can clear their setup with **Reset two-factor** on the user's admin page. Every reset is recorded in the audit log.
+  - The authenticator secrets are encrypted with `BETTER_AUTH_SECRET`. Keep it the same across upgrades (the Docker image stores it in `/data/.auth_secret`), or everyone using 2FA will be locked out.
+
 ### Credit
 
-ZPan is the work of [saltbo](https://github.com/saltbo) and its contributors. This fork only changes who gets to use the features. The badges and links further down this README point to upstream, and the upstream docs at [zpan.space](https://zpan.space/docs/) still apply. Ignore the parts about Pro and Business.
+ZPan is the work of [saltbo](https://github.com/saltbo) and its contributors. This fork removes the paywall and adds a few features of its own. The links further down this README point to upstream, and the upstream docs at [zpan.space](https://zpan.space/docs/) still apply. Ignore the parts about Pro and Business.
 
 ## What is ZPan?
 
