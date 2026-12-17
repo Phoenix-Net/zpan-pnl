@@ -25,7 +25,7 @@ export function useEntitlement(): EntitlementState {
   })
 
   function hasFeature(name: ProFeature): boolean {
-    return Boolean(name && data?.bound && data.active && data.features?.includes(name))
+    return Boolean(name && data?.features?.includes(name))
   }
 
   return {
