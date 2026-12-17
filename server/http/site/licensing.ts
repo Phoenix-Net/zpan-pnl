@@ -3,6 +3,7 @@ import { AuthorizationScope } from '@shared/authorization'
 import type { Context } from 'hono'
 import { ZPAN_CLOUD_URL_DEFAULT } from '../../../shared/constants'
 import type { BindingState } from '../../../shared/types'
+import { effectiveFeatures } from '../../domain/licensing'
 import { originFromRequestUrl } from '../../domain/site-public-origin'
 import { requestLanguage } from '../../middleware/error-handler'
 import { licenseRequestHost, loadRequestBindingState } from '../../middleware/license-host'
@@ -160,7 +161,7 @@ export const licensing = createRouter().openapi(entitlementsRoute, async (c) => 
       bound: state.bound,
       active: state.active ?? false,
       edition: state.edition ?? null,
-      features: state.features ?? [],
+      features: state.features ?? effectiveFeatures(state.edition),
     },
     200,
   )
