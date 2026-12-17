@@ -47,8 +47,20 @@ function CardContent({ className, ...props }: React.ComponentProps<'div'>) {
   return <div data-slot="card-content" className={cn('px-6', className)} {...props} />
 }
 
+// A bordered footer (often tinted, e.g. bg-muted/30) runs into the card's
+// bottom padding (-mb-6 + pb-6) so its background reaches the card's bottom
+// edge, and rounds to match the card's corners. Spacing is unchanged.
 function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="card-footer" className={cn('flex items-center px-6 [.border-t]:pt-6', className)} {...props} />
+  return (
+    <div
+      data-slot="card-footer"
+      className={cn(
+        'flex items-center px-6 [.border-t]:-mb-6 [.border-t]:rounded-b-xl [.border-t]:pt-6 [.border-t]:pb-6',
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
