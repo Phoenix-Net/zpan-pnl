@@ -93,7 +93,7 @@ describe('getSiteConfig', () => {
     expect(config.auth).toEqual({
       signupMode: SignupMode.CLOSED,
       captcha: { enabled: true, provider: 'hcaptcha', siteKey: 'site-key' },
-      providers: [{ id: 'github', type: 'builtin', name: 'GitHub', icon: 'github' }],
+      providers: [{ id: 'github', type: 'builtin', name: 'GitHub', icon: 'github', iconUrl: null }],
     })
     expect(config.services.webdav.url).toBe('https://dav.files.example.com/')
     expect(JSON.stringify(config)).not.toContain('captcha-secret')

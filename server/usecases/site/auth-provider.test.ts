@@ -80,7 +80,7 @@ describe('auth-provider usecase', () => {
       })
 
       expect(await listPublicAuthProviders(deps)).toEqual([
-        { id: 'github', type: 'builtin', name: 'GitHub', icon: 'github' },
+        { id: 'github', type: 'builtin', name: 'GitHub', icon: 'github', iconUrl: null },
       ])
     })
   })

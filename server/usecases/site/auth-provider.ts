@@ -70,11 +70,13 @@ function toAuthProvider(config: OAuthProviderConfig, authOrigin: string): AuthPr
     providerId: config.providerId,
     type: config.type,
     enabled: config.enabled,
-    name: meta?.name ?? config.providerId,
+    name: config.displayName || (meta?.name ?? config.providerId),
     icon: meta?.icon ?? config.providerId,
     clientId: config.clientId,
     discoveryUrl: config.discoveryUrl ?? null,
     scopes: config.scopes ?? null,
+    displayName: config.displayName || null,
+    iconUrl: config.iconUrl || null,
     callbackUri: providerCallbackUri(config, authOrigin),
     clientSecret: maskSecret(config.clientSecret),
   }
@@ -89,6 +91,8 @@ export type UpsertProviderInput = {
   enabled: boolean
   discoveryUrl?: string
   scopes?: string[]
+  displayName?: string
+  iconUrl?: string
 }
 
 export type UpsertProviderOutcome = { ok: true; config: AuthProvider } | { ok: false; error: AppError }
@@ -133,8 +137,9 @@ export async function listPublicAuthProviders(
       return {
         id: config.providerId,
         type: config.type,
-        name: meta?.name ?? config.providerId,
+        name: config.displayName || (meta?.name ?? config.providerId),
         icon: meta?.icon ?? config.providerId,
+        iconUrl: config.iconUrl || null,
       }
     })
     .sort((left, right) => left.id.localeCompare(right.id))
@@ -153,7 +158,14 @@ export async function upsertAuthProvider(
   if (input.type === 'oidc' && !input.discoveryUrl)
     return { ok: false, error: badRequest('discoveryUrl is required for OIDC providers') }
 
-  const config: OAuthProviderConfig = { providerId, ...input }
+  const { displayName, iconUrl, ...rest } = input
+  const config: OAuthProviderConfig = {
+    providerId,
+    ...rest,
+    // Empty clears the customization: the stored config simply leaves it out.
+    ...(displayName ? { displayName } : {}),
+    ...(iconUrl ? { iconUrl } : {}),
+  }
   const key = optionKey(providerId)
   const value = JSON.stringify(config)
 

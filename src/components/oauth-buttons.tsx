@@ -41,7 +41,7 @@ export function OAuthButtons({ callbackURL = '/files', onSignIn }: { callbackURL
           className="relative w-full"
           onClick={() => handleOAuth(provider.id)}
         >
-          <OAuthProviderIcon icon={provider.icon} name={provider.name} />
+          <OAuthProviderIcon icon={provider.icon} name={provider.name} iconUrl={provider.iconUrl} />
           {t('auth.continueWith', { provider: provider.name })}
         </Button>
       ))}

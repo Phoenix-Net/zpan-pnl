@@ -29,6 +29,7 @@ function makeProvider(id: string, name: string): PublicProvider {
     type: 'builtin',
     name,
     icon: id,
+    iconUrl: null,
   }
 }
 

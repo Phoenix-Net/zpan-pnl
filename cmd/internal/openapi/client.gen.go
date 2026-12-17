@@ -5721,8 +5721,10 @@ type AuthProvider struct {
 	ClientId     string    `json:"clientId"`
 	ClientSecret string    `json:"clientSecret"`
 	DiscoveryUrl *string   `json:"discoveryUrl"`
+	DisplayName  *string   `json:"displayName"`
 	Enabled      bool      `json:"enabled"`
 	Icon         string    `json:"icon"`
+	IconUrl      *string   `json:"iconUrl"`
 	Name         string    `json:"name"`
 	ProviderId   string    `json:"providerId"`
 	Scopes       *[]string `json:"scopes"`
@@ -6868,10 +6870,11 @@ type PendingInvitation struct {
 
 // PublicAuthProvider defines model for PublicAuthProvider.
 type PublicAuthProvider struct {
-	Icon string                 `json:"icon"`
-	Id   string                 `json:"id"`
-	Name string                 `json:"name"`
-	Type PublicAuthProviderType `json:"type"`
+	Icon    string                 `json:"icon"`
+	IconUrl *string                `json:"iconUrl"`
+	Id      string                 `json:"id"`
+	Name    string                 `json:"name"`
+	Type    PublicAuthProviderType `json:"type"`
 }
 
 // PublicAuthProviderType defines model for PublicAuthProvider.Type.
@@ -8550,7 +8553,9 @@ type UpsertAuthProviderJSONBody struct {
 	ClientId     string                         `json:"clientId"`
 	ClientSecret string                         `json:"clientSecret"`
 	DiscoveryUrl *string                        `json:"discoveryUrl,omitempty"`
+	DisplayName  *string                        `json:"displayName,omitempty"`
 	Enabled      bool                           `json:"enabled"`
+	IconUrl      *string                        `json:"iconUrl,omitempty"`
 	Scopes       *[]string                      `json:"scopes,omitempty"`
 	Type         UpsertAuthProviderJSONBodyType `json:"type"`
 }

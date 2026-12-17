@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createInviteRepo } from './adapters/repos/invite.js'
 import { createSiteInvitationRepo } from './adapters/repos/site-invitations.js'
 import { createApp } from './app.js'
-import { createAuth, officialWorkersPreviewOrigin } from './auth.js'
+import { createAuth, officialWorkersPreviewOrigin, usesSignInProviders } from './auth.js'
 import * as authSchema from './db/auth-schema.js'
 import * as schema from './db/schema.js'
 import { inviteCodes, siteInvitations } from './db/schema.js'
@@ -702,6 +702,45 @@ describe('loadProviderConfigs — createAuth with OIDC provider pre-configured',
 })
 
 describe('loadProviderConfigs — builtin social provider resolution', () => {
+  it('picks up a provider added or removed after startup, without a restart [spec: auth-providers/live-reload]', async () => {
+    const ctx = await createTestApp()
+    const signIn = () =>
+      ctx.app.request('/api/auth/sign-in/social', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'github', callbackURL: 'http://localhost:3000/callback' }),
+      })
+    expect((await signIn()).status).toBe(404)
+
+    // Added after the auth instance was built, as an admin save does.
+    await ctx.db.insert(schema.systemOptions).values({
+      key: 'oauth_provider_github',
+      value: JSON.stringify({
+        providerId: 'github',
+        type: 'builtin',
+        clientId: 'gh-client',
+        clientSecret: 'gh-secret',
+        enabled: true,
+      }),
+    })
+    const added = await signIn()
+    expect([200, 302]).toContain(added.status)
+
+    await ctx.db.delete(schema.systemOptions).where(eq(schema.systemOptions.key, 'oauth_provider_github'))
+    expect((await signIn()).status).toBe(404)
+  })
+
+  it('re-reads providers only for the routes that use them', () => {
+    const at = (path: string) => usesSignInProviders(new Request(`http://localhost:3000${path}`))
+    expect(at('/api/auth/sign-in/social')).toBe(true)
+    expect(at('/api/auth/sign-in/oauth2')).toBe(true)
+    expect(at('/api/auth/callback/github')).toBe(true)
+    expect(at('/api/auth/oauth2/callback/pocket')).toBe(true)
+    expect(at('/api/auth/link-social')).toBe(true)
+    expect(at('/api/auth/sign-in/email')).toBe(false)
+    expect(at('/api/auth/get-session')).toBe(false)
+  })
+
   it('social sign-in with an unconfigured provider returns non-200 (provider not registered)', async () => {
     const ctx = await createTestApp()
     // With no config in DB the provider is not registered with better-auth.

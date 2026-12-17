@@ -58,6 +58,7 @@ export const publicAuthProviderSchema = z
     type: z.enum(['builtin', 'oidc']),
     name: z.string(),
     icon: z.string(),
+    iconUrl: z.string().nullable(),
   })
   .openapi('PublicAuthProvider')
 

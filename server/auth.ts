@@ -215,6 +215,14 @@ export function officialWorkersPreviewOrigin(
 // instance creation: better-auth resolves social providers eagerly during its
 // context init, so per-request dynamic loading is not possible anyway. Admin
 // changes take effect on isolate recycle (CF Workers) or restart (Node).
+// The auth routes that start, finish or link an external sign-in, and so need the
+// current provider list.
+const SIGN_IN_PROVIDER_PATH = /\/api\/auth\/(sign-in\/(social|oauth2)|callback\/|oauth2\/(callback|link)|link-social)/
+
+export function usesSignInProviders(request: Request): boolean {
+  return SIGN_IN_PROVIDER_PATH.test(new URL(request.url).pathname)
+}
+
 async function loadProviderConfigs(db: Database): Promise<ProviderConfigs> {
   const rows = await db
     .select({ key: systemOptions.key, value: systemOptions.value })
@@ -477,8 +485,26 @@ export async function createAuth(
   const authPlatform: Platform = platformProxy ?? { db: dbProxy, getEnv: () => undefined, getBinding: () => undefined }
   const systemOptionsRepo = createSystemOptionsRepo(db)
   const email = createEmailGateway(systemOptionsRepo)
-  const providerConfigs = await loadProviderConfigs(rawDb)
+  let providerConfigs = await loadProviderConfigs(rawDb)
   const oidcAvatars = createOidcAvatarSync(createProfileRepo(db))
+  // Sign-in providers live in options better-auth reads once, when an instance is
+  // built; these two build them from a provider list, so a changed list can be
+  // swapped in by rebuilding (see `dynamicHandler`).
+  const socialProvidersFor = (configs: ProviderConfigs) =>
+    Object.fromEntries(
+      configs.builtin.map((c) => [c.providerId, { clientId: c.clientId, clientSecret: c.clientSecret }]),
+    )
+  const oidcPluginFor = (configs: ProviderConfigs) =>
+    genericOAuth({
+      config: configs.oidc.map((c) => ({
+        providerId: c.providerId,
+        clientId: c.clientId,
+        clientSecret: c.clientSecret,
+        discoveryUrl: c.discoveryUrl,
+        scopes: c.scopes,
+        mapProfileToUser: oidcAvatars.mapProfileToUser(c.providerId),
+      })),
+    })
   const resourceAudience = baseURL ? oauthApiAudience(baseURL) : undefined
   const oauthClients = createOAuthGateway()
   const oauthProviderOptions = createOAuthProviderOptions({ db, resourceAudience })
@@ -569,9 +595,7 @@ export async function createAuth(
         maxAge: 300,
       },
     },
-    socialProviders: Object.fromEntries(
-      providerConfigs.builtin.map((c) => [c.providerId, { clientId: c.clientId, clientSecret: c.clientSecret }]),
-    ),
+    socialProviders: socialProvidersFor(providerConfigs),
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path === '/delete-user') {
@@ -872,16 +896,7 @@ export async function createAuth(
         },
       }),
       dynamicCaptcha(db),
-      genericOAuth({
-        config: providerConfigs.oidc.map((c) => ({
-          providerId: c.providerId,
-          clientId: c.clientId,
-          clientSecret: c.clientSecret,
-          discoveryUrl: c.discoveryUrl,
-          scopes: c.scopes,
-          mapProfileToUser: oidcAvatars.mapProfileToUser(c.providerId),
-        })),
-      }),
+      oidcPluginFor(providerConfigs),
       bearer(),
       deviceAuthorization({
         schema: {},
@@ -1113,6 +1128,10 @@ export async function createAuth(
   const buildAuth = (requireEmailVerification: boolean) =>
     betterAuth({
       ...authOptions,
+      socialProviders: socialProvidersFor(providerConfigs),
+      plugins: authOptions.plugins.map((plugin) =>
+        plugin.id === 'generic-oauth' ? oidcPluginFor(providerConfigs) : plugin,
+      ) as typeof authOptions.plugins,
       emailAndPassword: { ...authOptions.emailAndPassword, requireEmailVerification },
       emailVerification: {
         ...authOptions.emailVerification,
@@ -1133,9 +1152,34 @@ export async function createAuth(
     return auth
   }
 
-  const defaultAuth = await createAuthInstance(false)
+  let defaultAuth = await createAuthInstance(false)
   let verificationAuth: typeof defaultAuth | null = null
+
+  // The provider list is read at startup, but an admin can add, change or remove a
+  // provider at any time. A request that uses one re-reads the list (one small
+  // query) and, when it changed, rebuilds the instances before handling it, so a new
+  // provider works without a restart instead of answering "provider not found".
+  let providerFingerprint = JSON.stringify(providerConfigs)
+  let providerReload: Promise<void> | null = null
+  const reloadProvidersIfChanged = async () => {
+    const latest = await loadProviderConfigs(rawDb)
+    const fingerprint = JSON.stringify(latest)
+    if (fingerprint === providerFingerprint) return
+    providerConfigs = latest
+    defaultAuth = await createAuthInstance(false)
+    verificationAuth = null
+    providerFingerprint = fingerprint
+  }
+  const syncProviders = async (request: Request) => {
+    if (!usesSignInProviders(request)) return
+    providerReload ??= reloadProvidersIfChanged().finally(() => {
+      providerReload = null
+    })
+    await providerReload
+  }
+
   const dynamicHandler = async (request: Request): Promise<Response> => {
+    await syncProviders(request)
     const handle = (auth: typeof defaultAuth) =>
       handleOAuthClientRegistrationManagement(request, db, (managedRequest) => auth.handler(managedRequest), baseURL)
     if (!usesEmailVerificationPolicy(request)) return handle(defaultAuth)
@@ -1150,9 +1194,9 @@ export async function createAuth(
   }
 
   return new Proxy(defaultAuth, {
-    get(target, property) {
+    get(_target, property) {
       if (property === 'handler') return dynamicHandler
-      return Reflect.get(target, property, target)
+      return Reflect.get(defaultAuth, property, defaultAuth)
     },
   })
 }

@@ -37,3 +37,15 @@ describe('OAuthProviderIcon', () => {
     expect(icon.classList.contains('shrink-0')).toBe(true)
   })
 })
+
+describe('OAuthProviderIcon custom image [spec: auth-providers/button-custom-icon]', () => {
+  it('shows an admin-set image in place of the provider icon', () => {
+    const { container } = render(
+      <OAuthProviderIcon icon="github" name="GitHub" iconUrl="https://id.example.com/logo.png" />,
+    )
+    const img = container.querySelector('img')
+    expect(img?.getAttribute('src')).toBe('https://id.example.com/logo.png')
+    expect(img?.classList.contains('size-4')).toBe(true)
+    expect(container.querySelector('svg')).toBeNull()
+  })
+})

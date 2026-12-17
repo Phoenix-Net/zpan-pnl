@@ -78,7 +78,28 @@ export function hasOAuthProviderIcon(icon: string): boolean {
   return icon in simpleIcons || icon in lucideIcons
 }
 
-export function OAuthProviderIcon({ icon, name }: { icon: string; name: string }) {
+export function OAuthProviderIcon({
+  icon,
+  name,
+  iconUrl,
+}: {
+  icon: string
+  name: string
+  /** A custom image set by an admin, shown in place of the provider's own icon. */
+  iconUrl?: string | null
+}) {
+  if (iconUrl) {
+    return (
+      <img
+        src={iconUrl}
+        alt=""
+        aria-hidden="true"
+        referrerPolicy="no-referrer"
+        className="size-4 shrink-0 object-contain"
+      />
+    )
+  }
+
   const simpleIcon = simpleIcons[icon as keyof typeof simpleIcons]
   if (simpleIcon) {
     return (

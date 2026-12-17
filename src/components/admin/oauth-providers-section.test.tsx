@@ -49,6 +49,8 @@ function makeProvider(overrides: Partial<AuthProvider>): AuthProvider {
     clientId: 'client-id',
     discoveryUrl: null,
     scopes: null,
+    displayName: null,
+    iconUrl: null,
     callbackUri: 'https://files.example/api/auth/callback/github',
     clientSecret: '****alue',
     ...overrides,
@@ -123,6 +125,38 @@ describe('OAuthProvidersSection', () => {
       expect((screen.getByLabelText('admin.auth.callbackUri') as HTMLInputElement).value).toBe(
         'https://files.example/api/auth/oauth2/callback/company-sso',
       )
+    })
+  })
+
+  it('saves a custom button name and icon [spec: auth-providers/button-custom-admin]', async () => {
+    vi.mocked(listAuthProviders).mockResolvedValue({
+      items: [
+        makeProvider({
+          providerId: 'company-sso',
+          type: 'oidc',
+          name: 'company-sso',
+          icon: 'company-sso',
+          discoveryUrl: 'https://accounts.example.com/.well-known/openid-configuration',
+          scopes: ['openid', 'email', 'profile'],
+          callbackUri: 'https://files.example/api/auth/oauth2/callback/company-sso',
+        }),
+      ],
+      callbackBaseUri: 'https://auth.example',
+    })
+    vi.mocked(upsertAuthProvider).mockResolvedValue(makeProvider({}))
+    renderSection()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'common.edit' }))
+    fireEvent.change(await screen.findByLabelText(/admin\.auth\.displayName/), { target: { value: ' Pocket ID ' } })
+    fireEvent.change(screen.getByLabelText(/admin\.auth\.iconUrl/), {
+      target: { value: 'https://id.example.com/logo.png' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }))
+
+    await waitFor(() => expect(upsertAuthProvider).toHaveBeenCalled())
+    expect(vi.mocked(upsertAuthProvider).mock.calls[0]?.[1]).toMatchObject({
+      displayName: 'Pocket ID',
+      iconUrl: 'https://id.example.com/logo.png',
     })
   })
 

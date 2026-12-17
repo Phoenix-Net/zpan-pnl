@@ -206,6 +206,8 @@ export interface AuthProvider {
   clientId: string
   discoveryUrl: string | null
   scopes: string[] | null
+  displayName: string | null
+  iconUrl: string | null
   callbackUri: string
   clientSecret: string
 }

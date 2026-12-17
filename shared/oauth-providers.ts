@@ -76,4 +76,21 @@ export interface OAuthProviderConfig {
   discoveryUrl?: string
   /** Only for type: 'oidc' */
   scopes?: string[]
+  /** The name on the sign-in button ("Continue with …"); the provider's own name when unset. */
+  displayName?: string
+  /** An http(s) image shown on the sign-in button in place of the provider's icon. */
+  iconUrl?: string
+}
+
+export const MAX_PROVIDER_DISPLAY_NAME_LENGTH = 40
+export const MAX_PROVIDER_ICON_URL_LENGTH = 2048
+
+/** An http(s) URL, for a provider's button icon. */
+export function isProviderIconUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:'
+  } catch {
+    return false
+  }
 }

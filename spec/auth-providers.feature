@@ -27,6 +27,31 @@ Feature: Auth providers
     When configz is requested
     Then the providerId is used as name and icon
 
+  @auth-providers/live-reload @api
+  Scenario: A provider saved by an admin works without a restart
+    Given a running server
+    When an admin adds, changes or removes a sign-in provider
+    Then the next sign-in with it uses the saved settings
+
+  @auth-providers/button-custom @api
+  Scenario: An admin customizes a provider's sign-in button
+    Given a configured provider
+    When an admin saves a button name and an http(s) icon URL for it
+    Then the sign-in button shows that name and icon
+    And saving them empty restores the provider's own name and icon
+
+  @auth-providers/button-custom-admin @web
+  Scenario: The provider drawer edits the button name and icon
+    Given an admin editing a provider
+    When they enter a button name and icon URL and save
+    Then both are sent with the provider
+
+  @auth-providers/button-custom-icon @web
+  Scenario: A custom icon replaces the provider's icon on the button
+    Given a provider with a custom icon URL
+    When the sign-in button renders
+    Then it shows that image in place of the provider's icon
+
   @auth-providers/admin-only @api
   Scenario: Only admins manage providers
     Given a non-admin user
