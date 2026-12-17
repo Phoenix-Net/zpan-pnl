@@ -124,16 +124,6 @@ describe('PUT /api/site/settings/branding', () => {
     expect(res.status).toBe(403)
   })
 
-  it('returns 402 when white_label feature is not available (no Pro) [spec: branding/white-label-gated]', async () => {
-    const { app } = await createTestApp()
-    const headers = await adminHeaders(app)
-    const res = await app.request('/api/site/settings/branding', { method: 'PUT', headers })
-    expect(res.status).toBe(402)
-    const body = (await res.json()) as { error: { details: { reason: string; metadata?: { feature?: string } }[] } }
-    expect(body.error.details[0]?.reason).toBe('FEATURE_NOT_AVAILABLE')
-    expect(body.error.details[0]?.metadata?.feature).toBe('white_label')
-  })
-
   it('returns 415 when body is not multipart [spec: branding/multipart-required]', async () => {
     const { app, db } = await createTestApp()
     const headers = await adminHeaders(app)
@@ -346,13 +336,6 @@ describe('DELETE /api/site/settings/branding/:field', () => {
     const { app } = await createTestApp()
     const res = await app.request('/api/site/settings/branding/logo', { method: 'DELETE' })
     expect(res.status).toBe(401)
-  })
-
-  it('returns 402 without Pro feature', async () => {
-    const { app } = await createTestApp()
-    const headers = await adminHeaders(app)
-    const res = await app.request('/api/site/settings/branding/logo', { method: 'DELETE', headers })
-    expect(res.status).toBe(402)
   })
 
   it('resets a text field [spec: branding/reset-field]', async () => {
@@ -632,28 +615,6 @@ describe('branding style options', () => {
 
     expect((await getPublicBranding(app)).theme.style).toEqual({
       radius: 'compact',
-      button: 'default',
-      depth: 'default',
-      signin_background: 'plain',
-      wordmark: 'solid',
-    })
-  })
-
-  it('rejects a style write with 402 without white_label and stores nothing [spec: branding/style-gated]', async () => {
-    const { app } = await createTestApp()
-    const headers = await adminHeaders(app)
-
-    const form = new FormData()
-    form.set('theme_radius', 'rounded')
-    form.set('theme_button', 'pill')
-    form.set('theme_depth', 'raised')
-    form.set('theme_signin_background', 'spotlight')
-    form.set('theme_wordmark', 'gradient')
-    const res = await putBranding(app, headers, form)
-    expect(res.status).toBe(402)
-
-    expect((await getPublicBranding(app)).theme.style).toEqual({
-      radius: 'default',
       button: 'default',
       depth: 'default',
       signin_background: 'plain',

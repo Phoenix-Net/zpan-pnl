@@ -20,8 +20,6 @@ import { AdminFormDrawer, AdminFormField, AdminFormLabel } from '@/components/ad
 import { ThemeColorInput, ThemePreview } from '@/components/admin/branding-theme-preview'
 import { useAuthBrand } from '@/components/auth/auth-brand'
 import { brandingQueryKey, brandingStyleAttributes, useBranding } from '@/components/branding/BrandingProvider'
-import { ProBadge } from '@/components/ProBadge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
 import {
@@ -397,7 +395,6 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <CardTitle className="text-sm leading-5">{t('admin.settings.branding.assetsTitle')}</CardTitle>
-                <ProBadge tooltip={t('admin.settings.proLockedWhiteLabel')} />
               </div>
               <CardDescription className="max-w-2xl leading-5">
                 {t('admin.settings.branding.assetsDescription')}
@@ -610,13 +607,10 @@ function BrandingStyleFields({
           <h3 id="branding-style-title" className="text-sm font-semibold">
             {t('admin.settings.branding.styleTitle')}
           </h3>
-          <ProBadge tooltip={t('admin.settings.proLockedWhiteLabel')} />
         </div>
         <p className="text-muted-foreground text-sm">{t('admin.settings.branding.styleDescription')}</p>
       </div>
-      {disabled ? (
-        <UpgradeHint feature="white_label" />
-      ) : (
+      {disabled ? null : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="grid auto-rows-min gap-4">
             {BRANDING_STYLE_OPTIONS.map((option) => (

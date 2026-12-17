@@ -125,30 +125,6 @@ describe('AdminDownloadersPage settings drawer', () => {
     )
   })
 
-  it('keeps billing disabled without the quota store entitlement but saves basic settings', async () => {
-    vi.stubGlobal('ResizeObserver', TestResizeObserver)
-    mockHasFeature.mockImplementation((feature) => feature !== 'quota_store')
-    vi.mocked(listDownloaders).mockResolvedValue({ items: [downloader], total: 1, page: 1, pageSize: 1 })
-    vi.mocked(updateDownloader).mockResolvedValue(downloader)
-
-    renderDownloadersPage()
-
-    fireEvent.click(await screen.findByRole('button', { name: 'admin.downloaders.settingsAction' }))
-    await screen.findByText('admin.downloaders.billingBusinessOnly')
-
-    expect(screen.getByLabelText('admin.downloaders.billingCredits')).toHaveProperty('disabled', true)
-    fireEvent.change(screen.getByLabelText('admin.downloaders.displayName'), { target: { value: 'Edge basic' } })
-    fireEvent.click(screen.getByRole('button', { name: 'common.save' }))
-
-    await waitFor(() =>
-      expect(updateDownloader).toHaveBeenCalledWith('downloader-1', {
-        name: 'Edge basic',
-        enabled: true,
-      }),
-    )
-    expect(updateDownloaderCreditBilling).not.toHaveBeenCalled()
-  })
-
   it('shows a value the server rejects under its field [spec: form-errors/admin-drawer]', async () => {
     vi.stubGlobal('ResizeObserver', TestResizeObserver)
     vi.mocked(listDownloaders).mockResolvedValue({ items: [downloader], total: 1, page: 1, pageSize: 1 })

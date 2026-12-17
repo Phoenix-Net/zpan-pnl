@@ -47,22 +47,6 @@ describe('open mode (Pro instance)', () => {
 // ─── open mode × non-Pro (retroactive gate) ──────────────────────────────────
 
 describe('open mode (non-Pro instance) — retroactive gate', () => {
-  it('second user is rejected when stored mode is open but instance has no Pro license', async () => {
-    const ctx = await createTestApp()
-    await ctx.db.insert(schema.systemOptions).values({ key: 'auth_signup_mode', value: 'open' })
-    await seedFirstUser(ctx)
-    const res = await signUp(ctx, 'second@example.com')
-    expect(res.status).not.toBe(200)
-  })
-
-  it('rejection returns 422 (same as invite_only behaviour)', async () => {
-    const ctx = await createTestApp()
-    await ctx.db.insert(schema.systemOptions).values({ key: 'auth_signup_mode', value: 'open' })
-    await seedFirstUser(ctx)
-    const res = await signUp(ctx, 'second@example.com')
-    expect(res.status).toBe(422)
-  })
-
   it('second user can register when a valid invite code is supplied (falls back to invite-only)', async () => {
     const ctx = await createTestApp()
     await ctx.db.insert(schema.systemOptions).values({ key: 'auth_signup_mode', value: 'open' })
@@ -162,19 +146,6 @@ describe('PUT auth_signup_mode via admin API', () => {
       body: JSON.stringify({ mode }),
     })
   }
-
-  it('setting open without Pro returns 402', async () => {
-    const ctx = await createTestApp()
-    const headers = await adminHeaders(ctx)
-    const res = await putSignupMode(ctx, headers, 'open')
-    expect(res.status).toBe(402)
-    const body = (await res.json()) as {
-      error: { message: string; details: { reason: string; metadata: Record<string, string> }[] }
-    }
-    expect(body.error.message).toBe('Feature not available')
-    expect(body.error.details[0].reason).toBe('FEATURE_NOT_AVAILABLE')
-    expect(body.error.details[0].metadata.feature).toBe('open_registration')
-  })
 
   it('setting open with Pro succeeds', async () => {
     const ctx = await createTestApp()

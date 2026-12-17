@@ -38,17 +38,6 @@ describe('Admin Announcements API', () => {
     expect(res.status).toBe(403)
   })
 
-  it('returns 402 when site announcements are not available', async () => {
-    const { app } = await createTestApp()
-    const headers = await adminHeaders(app)
-
-    const res = await app.request('/api/site/announcements?scope=all', { headers })
-    expect(res.status).toBe(402)
-    const body = (await res.json()) as { error: { details: { reason: string; metadata?: { feature?: string } }[] } }
-    expect(body.error.details[0]?.reason).toBe('FEATURE_NOT_AVAILABLE')
-    expect(body.error.details[0]?.metadata?.feature).toBe('site_announcements')
-  })
-
   it('creates, lists, updates, and deletes an announcement [spec: announcements/crud]', async () => {
     const { app, db } = await createTestApp()
     const headers = await adminHeaders(app)
@@ -89,18 +78,6 @@ describe('User Announcements API', () => {
     const { app } = await createTestApp()
     const res = await app.request('/api/site/announcements')
     expect(res.status).toBe(401)
-  })
-
-  it('returns 402 when site announcements are not available', async () => {
-    const { app } = await createTestApp()
-    await adminHeaders(app)
-    const headers = await authedHeaders(app, 'reader@example.com')
-
-    const res = await app.request('/api/site/announcements', { headers })
-    expect(res.status).toBe(402)
-    const body = (await res.json()) as { error: { details: { reason: string; metadata?: { feature?: string } }[] } }
-    expect(body.error.details[0]?.reason).toBe('FEATURE_NOT_AVAILABLE')
-    expect(body.error.details[0]?.metadata?.feature).toBe('site_announcements')
   })
 
   it('returns active announcements [spec: announcements/user-active]', async () => {

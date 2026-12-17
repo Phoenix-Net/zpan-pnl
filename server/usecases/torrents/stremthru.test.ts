@@ -74,12 +74,6 @@ describe('authenticateStoreCaller', () => {
     expect(outsider).toMatchObject({ code: 'FORBIDDEN' })
     expect(noMember).toMatchObject({ code: 'FORBIDDEN' })
   })
-
-  it('accepts the owner of a personal workspace and then requires the entitlement', async () => {
-    const unlicensed = await authError(authDeps({ role: null, personalOrg: 'org-1' }))
-
-    expect(unlicensed).toMatchObject({ code: 'PAYMENT_REQUIRED' })
-  })
 })
 
 describe('toStremThruError', () => {

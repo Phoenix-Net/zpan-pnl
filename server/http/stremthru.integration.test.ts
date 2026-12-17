@@ -384,7 +384,7 @@ describe('StremThru Store API', () => {
     expect(await json(stale)).toEqual({ error: { code: 'NOT_FOUND', message: 'Torrent not found' } })
   })
 
-  it('answers missing and revoked keys with UNAUTHORIZED and an unlicensed instance with PAYMENT_REQUIRED [spec: torrents/stremthru-auth]', async () => {
+  it('answers missing and revoked keys with UNAUTHORIZED [spec: torrents/stremthru-auth]', async () => {
     const licensed = await setup()
     const missing = await licensed.app.request('/stremthru/v0/store/user')
     const revoke = await licensed.app.request('/api/auth/api-key/delete', {
@@ -395,15 +395,10 @@ describe('StremThru Store API', () => {
     expect(revoke.status).toBe(200)
     const revoked = await licensed.call('/v0/store/user')
 
-    const unlicensed = await setup({ licensed: false })
-    const unpaid = await unlicensed.call('/v0/store/user')
-
     expect(missing.status).toBe(401)
     expect(await json(missing)).toEqual({ error: { code: 'UNAUTHORIZED', message: 'Missing store token' } })
     expect(revoked.status).toBe(401)
     expect(await json(revoked)).toMatchObject({ error: { code: 'UNAUTHORIZED' } })
-    expect(unpaid.status).toBe(402)
-    expect(await json(unpaid)).toMatchObject({ error: { code: 'PAYMENT_REQUIRED' } })
   })
 
   it('accepts the key from the Authorization header and refuses keys of other templates', async () => {

@@ -216,20 +216,6 @@ function allowAuditLogs() {
     isError: false,
   })
 }
-
-function blockAuditLogs() {
-  vi.mocked(useEntitlement).mockReturnValue({
-    bound: false,
-    active: false,
-    edition: null,
-    licenseId: null,
-    cloudDashboardUrl: null,
-    hasFeature: () => false,
-    isLoading: false,
-    isError: false,
-  })
-}
-
 function mockBaseQueries(entitlements: OrgQuotaEntitlement[] = []) {
   vi.mocked(getTeam).mockResolvedValue(team())
   vi.mocked(listOrgEntitlements).mockResolvedValue({ orgId: 'route-org-1', items: entitlements })
@@ -361,18 +347,6 @@ describe('Admin team detail activity', () => {
 
     expect(await screen.findByText('Acme Team')).toBeTruthy()
     expect(await screen.findByRole('status')).toBeTruthy()
-  })
-
-  it('does not call listAdminAuditLogs and renders the no-feature upgrade UI when audit_log is unavailable', async () => {
-    blockAuditLogs()
-    mockBaseQueries()
-
-    renderTeamDetailPage()
-
-    expect(await screen.findByText('Acme Team')).toBeTruthy()
-    expect(screen.getByTestId('upgrade-hint').textContent).toContain('audit_log')
-    expect(screen.getByTestId('upgrade-hint').textContent).toContain('Unlock Audit Logs')
-    expect(listAdminAuditLogs).not.toHaveBeenCalled()
   })
 
   it('keeps entitlement revoke working and refetches team activity after revoke', async () => {

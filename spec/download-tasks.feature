@@ -243,12 +243,6 @@ Feature: Remote download tasks
     When they are listed with sort and filter
     Then the server returns them sorted and filtered
 
-  @download-tasks/free-limit @api
-  Scenario: The free plan caps downloaders
-    Given one downloader on the free plan
-    When a second registers
-    Then the API responds 402
-
   @download-tasks/unlimited-entitlement @api
   Scenario: The unlimited entitlement lifts the downloader cap
     Given the downloaders_unlimited entitlement

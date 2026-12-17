@@ -15,8 +15,6 @@ import {
   auditTimeRangeToFilter,
 } from '@/components/admin/audit-log-controls'
 import { CursorPagination } from '@/components/list/cursor-pagination'
-import { ProBadge } from '@/components/ProBadge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Card } from '@/components/ui/card'
 import { useCursorPager, useStepBackFromEmptyPage } from '@/hooks/use-cursor-pager'
 import { useEntitlement } from '@/hooks/useEntitlement'
@@ -109,20 +107,9 @@ function AuditLogsPage() {
 
   return (
     <div className="space-y-4">
-      <AdminPageHeader
-        title={t('admin.audit.title')}
-        description={t('admin.audit.description')}
-        badge={<ProBadge tooltip={t('admin.audit.proTooltip')} />}
-      />
+      <AdminPageHeader title={t('admin.audit.title')} description={t('admin.audit.description')} />
 
-      {entitlementLoading ? null : !auditEnabled ? (
-        <UpgradeHint
-          feature="audit_log"
-          title={t('admin.audit.upgradeTitle')}
-          description={t('admin.audit.upgradeDescription')}
-          actionLabel={t('admin.audit.upgradeButton')}
-        />
-      ) : (
+      {entitlementLoading || !auditEnabled ? null : (
         <div className="space-y-4">
           <AuditLogFilters
             action={action}

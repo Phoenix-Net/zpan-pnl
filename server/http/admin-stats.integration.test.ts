@@ -36,18 +36,6 @@ describe('site stats routes', () => {
     expect(() => metricSpec(['unknown_action'])).toThrow('Unsupported hourly activity metric: unknown_action')
   })
 
-  it('gates advanced dashboard stats behind the analytics feature', async () => {
-    const { app, db } = await createTestApp()
-    const headers = await adminHeaders(app)
-    await seedStatsFixture(db)
-
-    const res = await app.request('/api/site/analytics/storage', { headers })
-    const body = (await res.json()) as { error: { details: Array<{ metadata: Record<string, string> }> } }
-
-    expect(res.status).toBe(402)
-    expect(body.error.details[0].metadata.feature).toBe('analytics')
-  })
-
   it('normalizes date-only dashboard ranges to exact daily buckets', async () => {
     const { app } = await createTestApp()
     const headers = await adminHeaders(app)

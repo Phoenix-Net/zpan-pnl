@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import {
   ArrowLeft,
-  BadgeCheck,
   BarChart3,
   Building2,
   Database,
@@ -43,7 +42,6 @@ const adminNavItems = [
   { titleKey: 'admin.nav.announcement', url: '/admin/announcement', icon: Megaphone },
   { titleKey: 'admin.nav.audit', url: '/admin/audit', icon: ShieldCheck },
   { titleKey: 'admin.nav.analytics', url: '/admin/analytics', icon: BarChart3 },
-  { titleKey: 'admin.nav.licensing', url: '/admin/licensing', icon: BadgeCheck },
   { titleKey: 'admin.nav.about', url: '/admin/about', icon: Info },
 ]
 

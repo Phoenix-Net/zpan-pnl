@@ -17,8 +17,6 @@ import {
 } from '@/components/admin/audit-log-controls'
 import { GrantEntitlementDrawer } from '@/components/admin/grant-entitlement-drawer'
 import { CursorPagination } from '@/components/list/cursor-pagination'
-import { ProBadge } from '@/components/ProBadge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -221,21 +219,12 @@ export function AdminUserDetailPage() {
                 <Activity className="h-5 w-5" />
                 {t('activity.title')}
               </CardTitle>
-              <CardAction>
-                <ProBadge tooltip={t('admin.audit.proTooltip')} />
-              </CardAction>
+              <CardAction></CardAction>
             </CardHeader>
             <CardContent>
               {entitlementLoading ? (
                 <div className="py-6 text-sm text-muted-foreground">{t('common.loading')}</div>
-              ) : !auditEnabled ? (
-                <UpgradeHint
-                  feature="audit_log"
-                  title={t('admin.audit.upgradeTitle')}
-                  description={t('admin.audit.upgradeDescription')}
-                  actionLabel={t('admin.audit.upgradeButton')}
-                />
-              ) : (
+              ) : !auditEnabled ? null : (
                 <div className="space-y-4">
                   <AuditLogFilters
                     action={activityAction}

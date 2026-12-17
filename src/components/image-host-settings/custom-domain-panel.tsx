@@ -2,8 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ProBadge } from '@/components/ProBadge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -199,18 +197,10 @@ export function CustomDomainPanel({ orgId, config }: CustomDomainPanelProps) {
         <CardHeader>
           <div className="flex items-center gap-2">
             <CardTitle>{t('settings.ihost.customDomain.section')}</CardTitle>
-            <ProBadge tooltip={t('settings.ihost.customDomain.proTooltip')} />
           </div>
           <CardDescription>{t('settings.ihost.customDomain.description')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {!entitlementLoading && !customDomainsEnabled && (
-            <UpgradeHint
-              feature="image_custom_domains"
-              title={t('settings.ihost.customDomain.upgradeTitle')}
-              description={t('settings.ihost.customDomain.upgradeDescription')}
-            />
-          )}
           <div className="space-y-1.5">
             <Label htmlFor="customDomain">{t('settings.ihost.customDomain.label')}</Label>
             <div className="flex gap-2">

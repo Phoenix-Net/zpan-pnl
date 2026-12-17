@@ -12,7 +12,6 @@ import { MoveDialog } from '@/components/files/dialogs/move-dialog'
 import { PageHeader } from '@/components/layout/page-header'
 import { TorrentSheet, workspaceTorrentQueryKey } from '@/components/torrents/torrent-sheet'
 import { TorrentStatusBadge, TorrentStatusNote } from '@/components/torrents/torrent-status-badge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -65,9 +64,7 @@ export function TorrentsPage() {
         </p>
       ) : hasFeature('torrents') ? (
         <TorrentsList />
-      ) : (
-        <UpgradeHint feature="torrents" />
-      )}
+      ) : null}
     </div>
   )
 }

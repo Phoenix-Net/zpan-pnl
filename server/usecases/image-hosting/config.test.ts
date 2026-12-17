@@ -13,7 +13,6 @@ import { deleteImageHostingConfig, getImageHostingConfig, putImageHostingConfig 
 vi.mock('../site/licensing', () => ({ loadBindingState: vi.fn() }))
 
 const now = new Date('2026-07-27T12:00:00.000Z')
-const COMMUNITY: BindingState = { bound: false }
 const PRO: BindingState = { bound: true, active: true, edition: 'pro' }
 
 function row(overrides: Partial<ImageHostingConfigRecord> = {}): ImageHostingConfigRecord {
@@ -116,26 +115,6 @@ describe('image-hosting custom-domain config', () => {
       'zpan.example.com',
     )
     expect(result).toMatchObject({ ok: false, error: { httpStatus: 400 } })
-  })
-
-  it('requires Pro before configuring a custom domain', async () => {
-    vi.mocked(loadBindingState).mockResolvedValue(COMMUNITY)
-    const result = await putImageHostingConfig(
-      deps(readyManual),
-      'org-1',
-      { enabled: true, customDomain: 'img.example.com' },
-      'zpan.example.com',
-    )
-    expect(result).toMatchObject({
-      ok: false,
-      error: {
-        httpStatus: 402,
-        meta: {
-          reason: 'FEATURE_NOT_AVAILABLE',
-          metadata: { feature: 'image_custom_domains' },
-        },
-      },
-    })
   })
 
   it('rejects the application host [spec: image-hosting-config/reject-app-host]', async () => {

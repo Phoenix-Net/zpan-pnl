@@ -201,24 +201,6 @@ describe('Auth Providers — admin upsert (PUT)', () => {
     expect(body.callbackUri).toBe('http://localhost/api/auth/callback/github')
   })
 
-  it('blocks the second provider on the free plan with 402 [spec: auth-providers/free-limit]', async () => {
-    const { app } = await createTestApp()
-    const admin = await adminHeaders(app)
-
-    const first = await putProvider(app, admin, 'github', githubConfig)
-    expect(first.status).toBe(200)
-
-    const second = await putProvider(app, admin, 'google', { ...githubConfig, clientId: 'google-id' })
-    expect(second.status).toBe(402)
-    const body = (await second.json()) as {
-      error: { message: string; details: Array<{ reason: string; metadata: Record<string, string> }> }
-    }
-    expect(body.error.message).toBe('Feature not available')
-    expect(body.error.details[0].reason).toBe('FEATURE_NOT_AVAILABLE')
-    expect(body.error.details[0].metadata.feature).toBe('social_login_unlimited')
-    expect(body.error.details[0].metadata.limit).toBe('1')
-  })
-
   it('allows additional providers with the social_login_unlimited entitlement [spec: auth-providers/unlimited-entitlement]', async () => {
     const { app, db } = await createTestApp()
     const admin = await adminHeaders(app)

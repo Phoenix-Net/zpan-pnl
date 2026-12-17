@@ -204,20 +204,6 @@ function allowAuditLogs() {
     isError: false,
   })
 }
-
-function blockAuditLogs() {
-  vi.mocked(useEntitlement).mockReturnValue({
-    bound: false,
-    active: false,
-    edition: null,
-    licenseId: null,
-    cloudDashboardUrl: null,
-    hasFeature: () => false,
-    isLoading: false,
-    isError: false,
-  })
-}
-
 function mockBaseQueries(entitlements: OrgQuotaEntitlement[] = []) {
   vi.mocked(adminGetUser).mockResolvedValue(user())
   vi.mocked(getUserQuotaById).mockResolvedValue({ used: 0, total: 1024, hasPersonalOrg: true })
@@ -423,17 +409,5 @@ describe('Admin user detail activity', () => {
     })
     await user.click(screen.getByRole('tab', { name: 'Activity' }))
     expect(await screen.findByText(/after-revoke\.pdf/)).toBeTruthy()
-  })
-
-  it('does not call listAdminAuditLogs and renders the no-feature upgrade UI when audit_log is unavailable', async () => {
-    blockAuditLogs()
-    mockBaseQueries()
-
-    renderUserDetailPage()
-
-    expect(await screen.findByText('Ava Stone')).toBeTruthy()
-    expect(screen.getByTestId('upgrade-hint').textContent).toContain('audit_log')
-    expect(screen.getByTestId('upgrade-hint').textContent).toContain('Unlock Audit Logs')
-    expect(listAdminAuditLogs).not.toHaveBeenCalled()
   })
 })

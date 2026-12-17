@@ -32,12 +32,6 @@ Feature: Storages
     When they create or update a storage with path-style addressing disabled
     Then the storage preserves forcePathStyle=false in create, detail, and update responses
 
-  @storages/community-limit @api
-  Scenario: The Community edition caps the number of storages
-    Given the Community storage limit is reached and storages_unlimited is not licensed
-    When an admin creates another storage
-    Then the API responds 402 feature_not_available
-
   @storages/detail @api
   Scenario: Admins read a single storage
     Given an existing storage

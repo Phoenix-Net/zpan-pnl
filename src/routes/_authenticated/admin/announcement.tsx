@@ -6,8 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { AnnouncementFormDrawer } from '@/components/admin/announcement-form-drawer'
-import { ProBadge } from '@/components/ProBadge'
-import { UpgradeHint } from '@/components/UpgradeHint'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -45,7 +43,7 @@ function AnnouncementPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Announcement | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Announcement | null>(null)
-  const { hasFeature, isLoading: entitlementLoading } = useEntitlement()
+  const { hasFeature } = useEntitlement()
   const announcementsEnabled = hasFeature('site_announcements')
 
   const announcementsQuery = useQuery({
@@ -113,7 +111,6 @@ function AnnouncementPage() {
       <AdminPageHeader
         title={t('admin.announcement.title')}
         description={t('admin.announcement.description')}
-        badge={<ProBadge />}
         action={
           <Button size="sm" onClick={() => setFormOpen(true)} disabled={!announcementsEnabled}>
             <Plus className="mr-2 h-4 w-4" />
@@ -136,8 +133,6 @@ function AnnouncementPage() {
           ) : null
         }
       />
-
-      {!entitlementLoading && !announcementsEnabled && <UpgradeHint feature="site_announcements" />}
 
       {announcementsEnabled && (
         <>

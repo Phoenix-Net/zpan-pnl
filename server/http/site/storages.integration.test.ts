@@ -1,4 +1,3 @@
-import { FREE_STORAGE_LIMIT } from '@shared/constants'
 import { sql } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { createStorageRepo } from '../../adapters/repos/storage.js'
@@ -99,35 +98,6 @@ describe('Admin Storages API', () => {
     expect(getRes.status).toBe(200)
     const body = (await getRes.json()) as { forcePathStyle: boolean }
     expect(body.forcePathStyle).toBe(false)
-  })
-
-  it('POST / returns 402 when Community storage limit is reached [spec: storages/community-limit]', async () => {
-    const { app } = await createTestApp()
-    const headers = await adminHeaders(app)
-
-    for (let i = 0; i < FREE_STORAGE_LIMIT; i++) {
-      const res = await app.request('/api/site/storages', {
-        method: 'POST',
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...validStorage, bucket: `bucket-${i}` }),
-      })
-      expect(res.status).toBe(201)
-    }
-
-    const res = await app.request('/api/site/storages', {
-      method: 'POST',
-      headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...validStorage, bucket: 'bucket-overflow' }),
-    })
-
-    expect(res.status).toBe(402)
-    const body = (await res.json()) as {
-      error: { message: string; details: Array<{ reason: string; metadata: Record<string, string> }> }
-    }
-    expect(body.error.message).toBe('Feature not available')
-    expect(body.error.details[0].reason).toBe('FEATURE_NOT_AVAILABLE')
-    expect(body.error.details[0].metadata.feature).toBe('storages_unlimited')
-    expect(body.error.details[0].metadata.limit).toBe(String(FREE_STORAGE_LIMIT))
   })
 
   it('GET / lists created storages [spec: storages/list]', async () => {

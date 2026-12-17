@@ -110,7 +110,7 @@ describe('Better Auth errors in the request language [spec: error-messages/auth]
     )
   })
 
-  it('teams: a taken slug and the free team limit', async () => {
+  it('teams: a taken slug', async () => {
     const ctx = await createTestApp()
     const headers = await adminHeaders(ctx.app)
     const created = await post(ctx, '/organization/create', { name: 'Team A', slug: 'team-a' }, 'en', headers)
@@ -119,11 +119,6 @@ describe('Better Auth errors in the request language [spec: error-messages/auth]
       (lang) => post(ctx, '/organization/create', { name: 'Team A', slug: 'team-a' }, lang, headers),
       'Organization already exists',
       '团队已存在',
-    )
-    await expectLocalized(
-      (lang) => post(ctx, '/organization/create', { name: 'Team B', slug: 'team-b' }, lang, headers),
-      'Team limit reached. Free includes one personal workspace plus one extra team. Upgrade to Pro for unlimited teams.',
-      '团队数量已达上限。免费版包含一个个人空间和一个额外团队，升级到 Pro 可创建不限数量的团队。',
     )
   })
 

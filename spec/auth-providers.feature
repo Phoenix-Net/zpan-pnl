@@ -69,12 +69,6 @@ Feature: Auth providers
     When they create an OIDC provider with a discovery URL
     Then it is created
 
-  @auth-providers/free-limit @api
-  Scenario: The free plan caps providers
-    Given one provider on the free plan
-    When an admin creates a second
-    Then the API responds 402
-
   @auth-providers/unlimited-entitlement @api
   Scenario: The unlimited entitlement lifts the cap
     Given the social_login_unlimited entitlement

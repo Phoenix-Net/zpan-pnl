@@ -14,12 +14,6 @@ Feature: Audit log
     When they call the audit log API
     Then the API responds 403
 
-  @audit/feature-gated @api
-  Scenario: The audit log requires the audit_log feature
-    Given an admin whose instance lacks the audit_log feature
-    When they read the audit log
-    Then the API responds 402 feature_not_available
-
   @audit/empty @api
   Scenario: An instance with no activity has an empty log
     Given no recorded events

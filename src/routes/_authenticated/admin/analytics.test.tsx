@@ -5,12 +5,7 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useEntitlement } from '@/hooks/useEntitlement'
-import {
-  getAdminDashboardGrowthStats,
-  getAdminDashboardSharingStats,
-  getAdminDashboardStorageStats,
-  getAdminDashboardTrafficStats,
-} from '@/lib/api'
+import { getAdminDashboardGrowthStats, getAdminDashboardStorageStats } from '@/lib/api'
 import { OverviewPage } from './analytics'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -100,38 +95,6 @@ afterEach(() => {
 })
 
 describe('Admin overview dashboard', () => {
-  it('shows one page-level Pro badge and removes overview and operations sections', () => {
-    vi.mocked(useEntitlement).mockReturnValue({
-      bound: false,
-      active: false,
-      edition: null,
-      licenseId: null,
-      cloudDashboardUrl: null,
-      hasFeature: () => false,
-      isLoading: false,
-      isError: false,
-    })
-
-    const { container } = renderOverviewPage()
-
-    expect(screen.getByText('admin.analytics.title')).toBeTruthy()
-    expect(screen.getAllByText('common.proBadge')).toHaveLength(1)
-    expect(screen.queryByText('站点概览')).toBeNull()
-    expect(screen.queryByText('运行状态')).toBeNull()
-    expect(screen.getByText('admin.analytics.section.growth.title')).toBeTruthy()
-    expect(screen.getByText('admin.analytics.section.storage.title')).toBeTruthy()
-    expect(screen.getByText('admin.analytics.section.traffic.title')).toBeTruthy()
-    expect(screen.getByText('admin.analytics.section.sharing.title')).toBeTruthy()
-    expect(screen.getByTestId('upgrade-hint')).toBeTruthy()
-    // The section copy used to be hardcoded Chinese, so English users saw Chinese
-    // text. With the copy in the locale files nothing Chinese renders.
-    expect(container.textContent).not.toMatch(/[\u4e00-\u9fff]/)
-    expect(getAdminDashboardGrowthStats).not.toHaveBeenCalled()
-    expect(getAdminDashboardStorageStats).not.toHaveBeenCalled()
-    expect(getAdminDashboardTrafficStats).not.toHaveBeenCalled()
-    expect(getAdminDashboardSharingStats).not.toHaveBeenCalled()
-  })
-
   it('loads growth by default and keeps the other Pro sections lazy', async () => {
     const user = userEvent.setup()
     vi.mocked(useEntitlement).mockReturnValue({

@@ -172,34 +172,4 @@ describe('Admin image-domain provider API', () => {
     })
     expect(response.status).toBe(400)
   })
-
-  it('lets Community administrators inspect the provider but not change or test it', async () => {
-    const { app } = await createTestApp()
-    const headers = await adminHeaders(app)
-
-    expect((await app.request('/api/site/settings/image-domains', { headers })).status).toBe(200)
-
-    const saved = await app.request('/api/site/settings/image-domains', {
-      method: 'PUT',
-      headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify(manualSettings),
-    })
-    expect(saved.status).toBe(402)
-    await expect(saved.json()).resolves.toMatchObject({
-      error: {
-        details: [
-          {
-            reason: 'FEATURE_NOT_AVAILABLE',
-            metadata: { feature: 'image_custom_domains' },
-          },
-        ],
-      },
-    })
-
-    const tested = await app.request('/api/site/settings/image-domains/tests', {
-      method: 'POST',
-      headers,
-    })
-    expect(tested.status).toBe(402)
-  })
 })

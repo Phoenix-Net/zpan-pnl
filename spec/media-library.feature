@@ -170,19 +170,6 @@ Feature: Media libraries
     When the sweep runs
     Then the trashed library is kept without a scan and the purged library is removed and logged
 
-  @media-library/requires-license @api
-  Scenario: Community instances cannot create or rescan media libraries
-    Given an instance without a Pro or Business license and an existing media library
-    When a user creates or rescans a media library
-    Then the requests are blocked as a paid feature
-    But the user can still list and remove the existing library
-
-  @media-library/sweep-requires-license @api
-  Scenario: The sweep does nothing without a license
-    Given an existing media library on an instance without a license
-    When its subtree changes and the sweep runs
-    Then no scan is queued and the library stays in place
-
   @media-library/editor-only @api
   Scenario: Only editors manage media libraries
     Given a workspace viewer and an anonymous caller

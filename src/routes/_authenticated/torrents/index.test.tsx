@@ -231,14 +231,6 @@ describe('Torrents page', () => {
     expect(listWorkspaceTorrents).toHaveBeenCalledWith(expect.objectContaining({ search: 'nothing' }))
   })
 
-  it('shows the locked state without the entitlement', async () => {
-    entitled(false)
-    renderPage()
-
-    expect(await screen.findByText('upgrade-hint')).toBeTruthy()
-    expect(listWorkspaceTorrents).not.toHaveBeenCalled()
-  })
-
   it('keeps a rejected save or remove in its dialog', async () => {
     const user = userEvent.setup()
     search = { id: 'e-1' }

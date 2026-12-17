@@ -144,15 +144,6 @@ describe('OrgSwitcher', () => {
     )
   })
 
-  it('opens the upgrade dialog when the workspace limit is reached', async () => {
-    const view = await openSwitcher()
-
-    fireEvent.click(view.getByRole('menuitem', { name: /teams.createNew/ }))
-
-    expect(view.getByTestId('team-limit-dialog')).toBeTruthy()
-    expect(view.queryByTestId('create-team-dialog')).toBeNull()
-  })
-
   it('opens the create dialog for an entitled account', async () => {
     mocks.hasFeature.mockReturnValue(true)
     const view = await openSwitcher()
