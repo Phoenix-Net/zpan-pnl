@@ -47,10 +47,17 @@ interface BrandingFormState {
 const THEME_PRESET_IDS = Object.keys(BRANDING_THEME_PRESETS) as BrandingThemePresetId[]
 
 // The multipart field the server names in a rejection, to the drawer field that shows it.
-type DrawerField = 'logo' | 'favicon' | 'themeMode' | keyof BrandingThemeValues | BrandingStyleOption
+type DrawerField =
+  | 'logo'
+  | 'favicon'
+  | 'signinBackground'
+  | 'themeMode'
+  | keyof BrandingThemeValues
+  | BrandingStyleOption
 const SERVER_FIELDS: ServerFieldMap<DrawerField> = {
   logo: 'logo',
   favicon: 'favicon',
+  signin_background: 'signinBackground',
   theme_mode: 'themeMode',
   theme_preset: 'themeMode',
   theme_primary_color: 'primary_color',
@@ -70,6 +77,7 @@ const DEFAULT_BRANDING: BrandingConfig = {
   favicon_url: null,
   wordmark_text: null,
   hide_powered_by: false,
+  signin_background_url: null,
   theme: {
     mode: 'preset',
     preset: 'default',
@@ -150,6 +158,41 @@ function useBrandingFormState(initial: BrandingConfig): {
     clearLogoPreview,
     clearFaviconPreview,
   }
+}
+
+/** A draft image upload: the picked file, and what to preview (the picked file, else the saved image). */
+function useImageDraft(savedUrl: string | null) {
+  const [file, setFileRaw] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(savedUrl)
+  const blobUrl = useRef<string | null>(null)
+
+  function setFile(f: File | null) {
+    if (blobUrl.current) URL.revokeObjectURL(blobUrl.current)
+    const url = f ? URL.createObjectURL(f) : savedUrl
+    blobUrl.current = f ? url : null
+    setFileRaw(f)
+    setPreviewUrl(url)
+  }
+
+  function clear(url: string | null = null) {
+    if (blobUrl.current) URL.revokeObjectURL(blobUrl.current)
+    blobUrl.current = null
+    setFileRaw(null)
+    setPreviewUrl(url)
+  }
+
+  useEffect(() => {
+    if (!blobUrl.current) setPreviewUrl(savedUrl)
+  }, [savedUrl])
+
+  useEffect(
+    () => () => {
+      if (blobUrl.current) URL.revokeObjectURL(blobUrl.current)
+    },
+    [],
+  )
+
+  return { file, previewUrl, setFile, clear }
 }
 
 function FileUploadField({
@@ -314,6 +357,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
   const savedStyleKey = BRANDING_STYLE_OPTIONS.map((option) => savedStyle[option]).join(' ')
   const [style, setStyle] = useState<BrandingStyle>(initial.theme.style)
   const [hidePoweredBy, setHidePoweredBy] = useState(initial.hide_powered_by)
+  const signinBackground = useImageDraft(initial.signin_background_url)
   const previewTheme = themeMode === 'custom' ? customTheme : BRANDING_THEME_PRESETS[themePreset]
   const themeSourceValue = themeMode === 'custom' ? 'custom' : themePreset
 
@@ -334,6 +378,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
   function resetDraftFromInitial() {
     clearLogoPreview(initial.logo_url)
     clearFaviconPreview(initial.favicon_url)
+    signinBackground.clear(initial.signin_background_url)
     setThemeMode(initial.theme.mode)
     setThemePreset(initial.theme.preset)
     setCustomTheme(savedCustomValues)
@@ -352,6 +397,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
       saveBranding({
         logo: state.logoFile,
         favicon: state.faviconFile,
+        signin_background: signinBackground.file,
         theme_mode: themeMode,
         theme_preset: themePreset,
         theme_custom: customTheme,
@@ -361,6 +407,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
     onSuccess: (saved) => {
       clearLogoPreview(saved.logo_url)
       clearFaviconPreview(saved.favicon_url)
+      signinBackground.clear(saved.signin_background_url)
       setThemeMode(saved.theme.mode)
       setThemePreset(saved.theme.preset)
       setCustomTheme(saved.theme.custom ?? BRANDING_THEME_PRESETS[saved.theme.preset])
@@ -381,6 +428,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
       queryClient.invalidateQueries({ queryKey: brandingQueryKey })
       if (field === 'logo') clearLogoPreview()
       if (field === 'favicon') clearFaviconPreview()
+      if (field === 'signin_background') signinBackground.clear()
       if (field === 'theme') {
         setThemeMode('preset')
         setThemePreset('default')
@@ -470,7 +518,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
         }
       >
         <div className={cn('grid auto-rows-min gap-4', disabled && 'opacity-60')}>
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <FileUploadField
               id="logo-upload"
               label={t('admin.settings.branding.logo')}
@@ -498,6 +546,20 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
               error={errorFor('favicon')}
               onFileChange={setFaviconFile}
               onReset={() => resetMutation.mutate('favicon')}
+            />
+            <FileUploadField
+              id="signin-background-upload"
+              label={t('admin.settings.branding.signinBackground')}
+              hint={t('admin.settings.branding.signinBackgroundHint')}
+              emptyLabel={t('admin.settings.branding.upload')}
+              replaceLabel={t('admin.settings.branding.replace')}
+              resetLabel={t('admin.settings.branding.reset')}
+              disabled={disabled}
+              accept="image/jpeg,image/png,image/webp"
+              previewUrl={signinBackground.previewUrl}
+              error={errorFor('signinBackground')}
+              onFileChange={signinBackground.setFile}
+              onReset={() => resetMutation.mutate('signin_background')}
             />
           </div>
           <AdminSwitchField

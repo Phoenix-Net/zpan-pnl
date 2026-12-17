@@ -24,6 +24,7 @@ const defaultBranding: BrandingConfig = {
   favicon_url: null,
   wordmark_text: null,
   hide_powered_by: false,
+  signin_background_url: null,
   theme: {
     mode: 'preset',
     preset: 'default',
@@ -155,6 +156,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
         favicon_url: data.branding.faviconUrl,
         wordmark_text: data.branding.wordmark,
         hide_powered_by: data.branding.hidePoweredBy,
+        signin_background_url: data.branding.signinBackgroundUrl,
         theme: {
           mode: data.branding.theme.mode,
           preset: data.branding.theme.preset,

@@ -13,5 +13,6 @@ export function useAuthBrand() {
     logoUrl: branding.logo_url ?? '/logo.png',
     tagline: siteConfig?.site.description || t('auth.defaultTagline'),
     showPoweredBy: !branding.hide_powered_by,
+    backgroundUrl: branding.signin_background_url,
   }
 }

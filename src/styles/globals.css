@@ -261,6 +261,11 @@
   mask-image: radial-gradient(ellipse 75% 60% at 50% 35%, black 25%, transparent 80%);
 }
 
+/* A branded background image replaces the pattern. */
+[data-zpan-signin-background] .zpan-auth-backdrop[data-zpan-signin-image]::before {
+  content: none;
+}
+
 [data-zpan-signin-background='spotlight'] .zpan-auth-backdrop::before {
   background-image: radial-gradient(
     ellipse 80% 55% at 50% 0%,

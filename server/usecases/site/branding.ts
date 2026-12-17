@@ -24,11 +24,24 @@ const FAVICON_MIMES = ['image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 
 export const MAX_LOGO_SIZE = 256 * 1024 // 256 KB
 export const MAX_FAVICON_SIZE = 64 * 1024 // 64 KB
 
+const SIGNIN_BACKGROUND_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const
+// A photo-sized cap: base64 stays near 2 MB, inside what every database backend
+// stores in one row.
+export const MAX_SIGNIN_BACKGROUND_SIZE = 1536 * 1024 // 1.5 MB
+
+// The sign-in background is too large for the public configz payload, so its
+// bytes live under a key outside the `branding_` prefix (readBranding never
+// loads them) and are served by their own route. The version marker under
+// BRANDING_KEYS changes on every upload, so the URL can be cached forever.
+export const SIGNIN_BACKGROUND_IMAGE_KEY = 'signin_background_image'
+export const SIGNIN_BACKGROUND_PATH = '/api/branding/signin-background'
+
 export const BRANDING_KEYS = {
   logo: 'branding_logo_url',
   favicon: 'branding_favicon_url',
   wordmark_text: 'branding_wordmark_text',
   hide_powered_by: 'branding_hide_powered_by',
+  signin_background_version: 'branding_signin_background_version',
   theme_mode: 'branding_theme_mode',
   theme_preset: 'branding_theme_preset',
   theme_primary_color: 'branding_theme_primary_color',
@@ -62,7 +75,7 @@ export type ThemeUpdate = Partial<Record<ThemeField, string>>
 
 export type BrandingUploadResult = { ok: true; url: string } | { ok: false; status: 400 | 413; error: string }
 
-type BrandingImageField = 'logo' | 'favicon'
+type BrandingImageField = 'logo' | 'favicon' | 'signin_background'
 
 // The parsed, already-validated PUT payload. Multipart parsing, theme/color
 // validation, and the wordmark-length check are http concerns; this usecase
@@ -71,6 +84,7 @@ type BrandingImageField = 'logo' | 'favicon'
 export type BrandingUpdateInput = {
   logoFile: File | null
   faviconFile: File | null
+  signinBackgroundFile: File | null
   wordmarkText: string | null
   hidePoweredBy: boolean | null
   theme: ThemeUpdate
@@ -96,6 +110,7 @@ export async function readBranding(deps: Pick<BrandingDeps, 'systemOptions'>): P
     favicon_url: map.get(BRANDING_KEYS.favicon) ?? null,
     wordmark_text: map.get(BRANDING_KEYS.wordmark_text) ?? null,
     hide_powered_by: map.get(BRANDING_KEYS.hide_powered_by) === 'true',
+    signin_background_url: signinBackgroundUrl(map.get(BRANDING_KEYS.signin_background_version)),
     theme: {
       mode,
       preset,
@@ -114,7 +129,7 @@ export async function applyBrandingUpdate(
   deps: BrandingDeps,
   input: BrandingUpdateInput,
 ): Promise<BrandingUpdateOutcome> {
-  const { logoFile, faviconFile, wordmarkText, hidePoweredBy, theme } = input
+  const { logoFile, faviconFile, signinBackgroundFile, wordmarkText, hidePoweredBy, theme } = input
   const changedFields: string[] = []
 
   if (logoFile) {
@@ -127,6 +142,12 @@ export async function applyBrandingUpdate(
     const result = await uploadBrandingImage(deps, 'favicon', faviconFile)
     if (!result.ok) return { ...result, field: 'favicon' }
     changedFields.push('favicon')
+  }
+
+  if (signinBackgroundFile) {
+    const result = await uploadSigninBackground(deps, signinBackgroundFile)
+    if (!result.ok) return { ...result, field: 'signin_background' }
+    changedFields.push('signin_background')
   }
 
   if (wordmarkText !== null) {
@@ -156,6 +177,9 @@ export async function resetBranding(deps: BrandingDeps, params: { field: Brandin
   const { field } = params
   if (field.startsWith('theme')) {
     await resetBrandingTheme(deps)
+  } else if (field === 'signin_background') {
+    await deps.systemOptions.delete(BRANDING_KEYS.signin_background_version)
+    await deps.systemOptions.delete(SIGNIN_BACKGROUND_IMAGE_KEY)
   } else {
     await resetBrandingField(deps, field as keyof typeof BRANDING_KEYS)
   }
@@ -167,7 +191,7 @@ export async function resetBranding(deps: BrandingDeps, params: { field: Brandin
 // inline through the public, cached GET /api/configz response.
 export async function uploadBrandingImage(
   deps: Pick<BrandingDeps, 'systemOptions'>,
-  field: BrandingImageField,
+  field: 'logo' | 'favicon',
   file: File,
 ): Promise<BrandingUploadResult> {
   const allowedMimes = field === 'logo' ? LOGO_MIMES : FAVICON_MIMES
@@ -185,6 +209,52 @@ export async function uploadBrandingImage(
 
   await deps.systemOptions.set(BRANDING_KEYS[field], url)
   return { ok: true, url }
+}
+
+// Stores the sign-in background's bytes and bumps the version in its URL.
+export async function uploadSigninBackground(
+  deps: Pick<BrandingDeps, 'systemOptions'>,
+  file: File,
+): Promise<BrandingUploadResult> {
+  if (!(SIGNIN_BACKGROUND_MIMES as readonly string[]).includes(file.type)) {
+    return {
+      ok: false,
+      status: 400,
+      error: `Invalid file type for signin_background. Allowed: ${SIGNIN_BACKGROUND_MIMES.join(', ')}`,
+    }
+  }
+  if (file.size > MAX_SIGNIN_BACKGROUND_SIZE) {
+    return {
+      ok: false,
+      status: 413,
+      error: `Sign-in background too large. Max ${MAX_SIGNIN_BACKGROUND_SIZE / 1024 / 1024} MB.`,
+    }
+  }
+
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const version = Date.now().toString(36)
+  await deps.systemOptions.set(
+    SIGNIN_BACKGROUND_IMAGE_KEY,
+    `data:${file.type};base64,${Buffer.from(bytes).toString('base64')}`,
+  )
+  await deps.systemOptions.set(BRANDING_KEYS.signin_background_version, version)
+  return { ok: true, url: signinBackgroundUrl(version) as string }
+}
+
+export type SigninBackgroundImage = { contentType: string; bytes: Uint8Array }
+
+// The stored sign-in background, decoded for the public image route.
+export async function readSigninBackground(
+  deps: Pick<BrandingDeps, 'systemOptions'>,
+): Promise<SigninBackgroundImage | null> {
+  const value = await deps.systemOptions.getValue(SIGNIN_BACKGROUND_IMAGE_KEY)
+  const match = value?.match(/^data:([^;,]+);base64,(.*)$/s)
+  if (!match) return null
+  return { contentType: match[1], bytes: new Uint8Array(Buffer.from(match[2], 'base64')) }
+}
+
+function signinBackgroundUrl(version: string | undefined): string | null {
+  return version ? `${SIGNIN_BACKGROUND_PATH}?v=${encodeURIComponent(version)}` : null
 }
 
 export async function setBrandingField(

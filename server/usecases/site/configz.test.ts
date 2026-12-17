@@ -37,6 +37,7 @@ describe('getSiteConfig', () => {
         faviconUrl: null,
         wordmark: null,
         hidePoweredBy: false,
+        signinBackgroundUrl: null,
         theme: {
           mode: 'preset',
           preset: 'default',

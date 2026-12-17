@@ -34,6 +34,7 @@ export const siteBrandingSchema = z
     faviconUrl: z.string().nullable(),
     wordmark: z.string().nullable(),
     hidePoweredBy: z.boolean(),
+    signinBackgroundUrl: z.string().nullable(),
     theme: z.object({
       mode: z.enum(['preset', 'custom']),
       preset: brandingThemePresetSchema,
