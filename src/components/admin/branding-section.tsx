@@ -70,6 +70,7 @@ const SERVER_FIELDS: ServerFieldMap<DrawerField> = {
   theme_depth: 'depth',
   theme_signin_background: 'signin_background',
   theme_wordmark: 'wordmark',
+  theme_file_icons: 'file_icons',
 }
 
 const DEFAULT_BRANDING: BrandingConfig = {

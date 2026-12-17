@@ -590,6 +590,7 @@ describe('branding style options', () => {
       depth: 'default',
       signin_background: 'plain',
       wordmark: 'solid',
+      file_icons: 'colorful',
     })
     expect(theme.configured).toBe(false)
   })
@@ -604,6 +605,7 @@ describe('branding style options', () => {
       depth: 'raised',
       signin_background: 'plain',
       wordmark: 'solid',
+      file_icons: 'colorful',
     })
   })
 
@@ -625,6 +627,7 @@ describe('branding style options', () => {
       depth: 'flat',
       signin_background: 'plain',
       wordmark: 'solid',
+      file_icons: 'colorful',
     })
     expect(body.theme.configured).toBe(false)
 
@@ -635,8 +638,24 @@ describe('branding style options', () => {
       depth: 'flat',
       signin_background: 'plain',
       wordmark: 'solid',
+      file_icons: 'colorful',
     })
     expect(theme).toMatchObject({ mode: 'preset', preset: 'default', custom: null, configured: false })
+  })
+
+  it('saves and serves the file icons level [spec: branding/file-icons]', async () => {
+    const { app, db } = await createTestApp()
+    const headers = await adminHeaders(app)
+    await seedProLicense(db)
+
+    const form = new FormData()
+    form.set('theme_file_icons', 'theme')
+    expect((await putBranding(app, headers, form)).status).toBe(200)
+    expect((await getPublicBranding(app)).theme.style.file_icons).toBe('theme')
+
+    const bad = new FormData()
+    bad.set('theme_file_icons', 'neon')
+    expect((await putBranding(app, headers, bad)).status).toBe(422)
   })
 
   it('saves and serves the sign-in background and wordmark levels [spec: branding/save-style]', async () => {
@@ -681,6 +700,7 @@ describe('branding style options', () => {
       depth: 'default',
       signin_background: 'plain',
       wordmark: 'solid',
+      file_icons: 'colorful',
     })
   })
 
@@ -701,6 +721,7 @@ describe('branding style options', () => {
       depth: 'default',
       signin_background: 'plain',
       wordmark: 'solid',
+      file_icons: 'colorful',
     })
   })
 })

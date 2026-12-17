@@ -1315,6 +1315,24 @@ func (e BrandingConfigThemeStyleDepth) Valid() bool {
 	}
 }
 
+// Defines values for BrandingConfigThemeStyleFileIcons.
+const (
+	BrandingConfigThemeStyleFileIconsColorful BrandingConfigThemeStyleFileIcons = "colorful"
+	BrandingConfigThemeStyleFileIconsTheme    BrandingConfigThemeStyleFileIcons = "theme"
+)
+
+// Valid indicates whether the value is a known member of the BrandingConfigThemeStyleFileIcons enum.
+func (e BrandingConfigThemeStyleFileIcons) Valid() bool {
+	switch e {
+	case BrandingConfigThemeStyleFileIconsColorful:
+		return true
+	case BrandingConfigThemeStyleFileIconsTheme:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BrandingConfigThemeStyleRadius.
 const (
 	BrandingConfigThemeStyleRadiusCompact BrandingConfigThemeStyleRadius = "compact"
@@ -1408,6 +1426,24 @@ func (e BrandingStyleDepth) Valid() bool {
 	case BrandingStyleDepthFlat:
 		return true
 	case BrandingStyleDepthRaised:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BrandingStyleFileIcons.
+const (
+	BrandingStyleFileIconsColorful BrandingStyleFileIcons = "colorful"
+	BrandingStyleFileIconsTheme    BrandingStyleFileIcons = "theme"
+)
+
+// Valid indicates whether the value is a known member of the BrandingStyleFileIcons enum.
+func (e BrandingStyleFileIcons) Valid() bool {
+	switch e {
+	case BrandingStyleFileIconsColorful:
+		return true
+	case BrandingStyleFileIconsTheme:
 		return true
 	default:
 		return false
@@ -5831,6 +5867,7 @@ type BrandingConfig struct {
 		Style  struct {
 			Button           BrandingConfigThemeStyleButton           `json:"button"`
 			Depth            BrandingConfigThemeStyleDepth            `json:"depth"`
+			FileIcons        BrandingConfigThemeStyleFileIcons        `json:"file_icons"`
 			Radius           BrandingConfigThemeStyleRadius           `json:"radius"`
 			SigninBackground BrandingConfigThemeStyleSigninBackground `json:"signin_background"`
 			Wordmark         BrandingConfigThemeStyleWordmark         `json:"wordmark"`
@@ -5845,6 +5882,9 @@ type BrandingConfigThemeStyleButton string
 // BrandingConfigThemeStyleDepth defines model for BrandingConfig.Theme.Style.Depth.
 type BrandingConfigThemeStyleDepth string
 
+// BrandingConfigThemeStyleFileIcons defines model for BrandingConfig.Theme.Style.FileIcons.
+type BrandingConfigThemeStyleFileIcons string
+
 // BrandingConfigThemeStyleRadius defines model for BrandingConfig.Theme.Style.Radius.
 type BrandingConfigThemeStyleRadius string
 
@@ -5858,6 +5898,7 @@ type BrandingConfigThemeStyleWordmark string
 type BrandingStyle struct {
 	Button           BrandingStyleButton           `json:"button"`
 	Depth            BrandingStyleDepth            `json:"depth"`
+	FileIcons        BrandingStyleFileIcons        `json:"file_icons"`
 	Radius           BrandingStyleRadius           `json:"radius"`
 	SigninBackground BrandingStyleSigninBackground `json:"signin_background"`
 	Wordmark         BrandingStyleWordmark         `json:"wordmark"`
@@ -5868,6 +5909,9 @@ type BrandingStyleButton string
 
 // BrandingStyleDepth defines model for BrandingStyle.Depth.
 type BrandingStyleDepth string
+
+// BrandingStyleFileIcons defines model for BrandingStyle.FileIcons.
+type BrandingStyleFileIcons string
 
 // BrandingStyleRadius defines model for BrandingStyle.Radius.
 type BrandingStyleRadius string

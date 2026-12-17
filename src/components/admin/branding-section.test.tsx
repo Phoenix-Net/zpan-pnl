@@ -165,6 +165,7 @@ describe('BrandingSection style options [spec: branding/style-admin]', () => {
       depth: 'flat',
       signin_background: 'spotlight',
       wordmark: 'gradient',
+      file_icons: 'colorful',
     })
   }, 20_000)
 

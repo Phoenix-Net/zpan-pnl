@@ -765,6 +765,7 @@ export const BRANDING_STYLE_LEVELS = {
   depth: ['flat', 'default', 'raised'],
   signin_background: ['plain', 'grid', 'spotlight'],
   wordmark: ['solid', 'gradient'],
+  file_icons: ['colorful', 'theme'],
 } as const
 
 export type BrandingStyleOption = keyof typeof BRANDING_STYLE_LEVELS
@@ -779,6 +780,7 @@ export const DEFAULT_BRANDING_STYLE: BrandingStyle = {
   depth: 'default',
   signin_background: 'plain',
   wordmark: 'solid',
+  file_icons: 'colorful',
 }
 
 export function isBrandingStyleLevel<K extends BrandingStyleOption>(
@@ -856,6 +858,7 @@ export type BrandingThemeField =
   | 'theme_depth'
   | 'theme_signin_background'
   | 'theme_wordmark'
+  | 'theme_file_icons'
 
 export type BrandingField =
   | 'logo'

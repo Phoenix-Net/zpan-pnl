@@ -79,6 +79,7 @@ describe('BrandingProvider style levels [spec: branding/style-applied]', () => {
         depth: 'flat',
         signin_background: 'grid',
         wordmark: 'gradient',
+        file_icons: 'theme',
       }),
     ).toEqual({
       'data-zpan-radius': 'rounded',
@@ -86,6 +87,7 @@ describe('BrandingProvider style levels [spec: branding/style-applied]', () => {
       'data-zpan-depth': 'flat',
       'data-zpan-signin-background': 'grid',
       'data-zpan-wordmark': 'gradient',
+      'data-zpan-file-icons': 'theme',
     })
   })
 })
