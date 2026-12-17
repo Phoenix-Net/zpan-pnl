@@ -1190,6 +1190,8 @@
   "admin.auth.iconUrl": "按钮图标 URL",
   "admin.auth.iconUrlHint": "登录按钮上代替提供方图标显示的 http(s) 图片，必须无需登录即可访问。留空则使用默认图标。",
   "admin.auth.iconUrlPlaceholder": "https://id.example.com/logo.png",
+  "admin.auth.allowSignUp": "允许新用户通过此提供方注册",
+  "admin.auth.allowSignUpHint": "任何能登录此提供方的人都会获得账户，即使注册已关闭或仅限邀请。仅对你自己掌控的身份提供方开启。",
   "admin.auth.scopesHint": "逗号分隔的 scope 列表",
   "admin.auth.providerId": "提供商 ID",
   "admin.auth.providerIdPlaceholder": "company-sso",

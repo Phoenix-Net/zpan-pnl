@@ -80,6 +80,11 @@ export interface OAuthProviderConfig {
   displayName?: string
   /** An http(s) image shown on the sign-in button in place of the provider's icon. */
   iconUrl?: string
+  /**
+   * Lets someone without an account create one by signing in with this provider,
+   * even when registration is closed or invite-only.
+   */
+  allowSignUp?: boolean
 }
 
 export const MAX_PROVIDER_DISPLAY_NAME_LENGTH = 40

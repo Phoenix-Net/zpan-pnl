@@ -819,6 +819,10 @@ describe('loadProviderConfigs — builtin social provider resolution', () => {
     })
 
     expect([200, 302]).toContain(res.status)
+    // The redirect URI an admin registers at the identity provider: the core
+    // /callback/:id route, the same as the built-in providers.
+    const { url } = (await res.json()) as { url: string }
+    expect(new URL(url).searchParams.get('redirect_uri')).toBe('http://localhost:3000/api/auth/callback/my-oidc')
   })
 
   it('social sign-in ignores a disabled builtin provider config', async () => {

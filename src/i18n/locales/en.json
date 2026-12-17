@@ -1190,6 +1190,8 @@
   "admin.auth.iconUrl": "Button icon URL",
   "admin.auth.iconUrlHint": "An http(s) image shown on the sign-in button in place of the provider's icon. It must load without signing in. Leave empty for the default icon.",
   "admin.auth.iconUrlPlaceholder": "https://id.example.com/logo.png",
+  "admin.auth.allowSignUp": "Let new users sign up with this provider",
+  "admin.auth.allowSignUpHint": "Anyone who can sign in to this provider gets an account, even when registration is closed or invite-only. Turn on only for an identity provider you control.",
   "admin.auth.scopesHint": "Comma-separated list of scopes",
   "admin.auth.providerId": "Provider ID",
   "admin.auth.providerIdPlaceholder": "company-sso",

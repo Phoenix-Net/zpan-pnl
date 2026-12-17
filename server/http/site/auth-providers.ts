@@ -24,6 +24,7 @@ const authProviderSchema = z
     scopes: z.array(z.string()).nullable(),
     displayName: z.string().nullable(),
     iconUrl: z.string().nullable(),
+    allowSignUp: z.boolean(),
     callbackUri: z.string(),
     clientSecret: z.string(),
   })
@@ -66,6 +67,7 @@ const upsertSchema = z.object({
     .max(MAX_PROVIDER_ICON_URL_LENGTH)
     .refine((value) => value === '' || isProviderIconUrl(value), { message: 'Enter an http(s) image URL' })
     .optional(),
+  allowSignUp: z.boolean().optional(),
 })
 
 const listRoute = authRoute(

@@ -50,10 +50,10 @@ function maskSecret(secret: string): string {
   return `${'*'.repeat(secret.length - 4)}${secret.slice(-4)}`
 }
 
+// Better Auth serves every provider, built-in or OIDC, from the core /callback/:id
+// route; that is the redirect URI it sends, so it is the one to register.
 function callbackPath(config: OAuthProviderConfig): string {
-  return config.type === 'oidc'
-    ? `/api/auth/oauth2/callback/${config.providerId}`
-    : `/api/auth/callback/${config.providerId}`
+  return `/api/auth/callback/${config.providerId}`
 }
 
 export function providerCallbackUri(config: OAuthProviderConfig, authOrigin: string): string {
@@ -77,6 +77,7 @@ function toAuthProvider(config: OAuthProviderConfig, authOrigin: string): AuthPr
     scopes: config.scopes ?? null,
     displayName: config.displayName || null,
     iconUrl: config.iconUrl || null,
+    allowSignUp: config.allowSignUp === true,
     callbackUri: providerCallbackUri(config, authOrigin),
     clientSecret: maskSecret(config.clientSecret),
   }
@@ -93,6 +94,7 @@ export type UpsertProviderInput = {
   scopes?: string[]
   displayName?: string
   iconUrl?: string
+  allowSignUp?: boolean
 }
 
 export type UpsertProviderOutcome = { ok: true; config: AuthProvider } | { ok: false; error: AppError }
@@ -158,13 +160,14 @@ export async function upsertAuthProvider(
   if (input.type === 'oidc' && !input.discoveryUrl)
     return { ok: false, error: badRequest('discoveryUrl is required for OIDC providers') }
 
-  const { displayName, iconUrl, ...rest } = input
+  const { displayName, iconUrl, allowSignUp, ...rest } = input
   const config: OAuthProviderConfig = {
     providerId,
     ...rest,
     // Empty clears the customization: the stored config simply leaves it out.
     ...(displayName ? { displayName } : {}),
     ...(iconUrl ? { iconUrl } : {}),
+    ...(allowSignUp ? { allowSignUp: true } : {}),
   }
   const key = optionKey(providerId)
   const value = JSON.stringify(config)

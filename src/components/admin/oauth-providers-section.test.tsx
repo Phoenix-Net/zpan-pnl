@@ -51,6 +51,7 @@ function makeProvider(overrides: Partial<AuthProvider>): AuthProvider {
     scopes: null,
     displayName: null,
     iconUrl: null,
+    allowSignUp: false,
     callbackUri: 'https://files.example/api/auth/callback/github',
     clientSecret: '****alue',
     ...overrides,
@@ -111,7 +112,7 @@ describe('OAuthProvidersSection', () => {
           icon: 'company-sso',
           discoveryUrl: 'https://accounts.example.com/.well-known/openid-configuration',
           scopes: ['openid', 'email'],
-          callbackUri: 'https://files.example/api/auth/oauth2/callback/company-sso',
+          callbackUri: 'https://files.example/api/auth/callback/company-sso',
         }),
       ],
       callbackBaseUri: 'https://auth.example',
@@ -123,7 +124,7 @@ describe('OAuthProvidersSection', () => {
 
     await waitFor(() => {
       expect((screen.getByLabelText('admin.auth.callbackUri') as HTMLInputElement).value).toBe(
-        'https://files.example/api/auth/oauth2/callback/company-sso',
+        'https://files.example/api/auth/callback/company-sso',
       )
     })
   })
@@ -138,7 +139,7 @@ describe('OAuthProvidersSection', () => {
           icon: 'company-sso',
           discoveryUrl: 'https://accounts.example.com/.well-known/openid-configuration',
           scopes: ['openid', 'email', 'profile'],
-          callbackUri: 'https://files.example/api/auth/oauth2/callback/company-sso',
+          callbackUri: 'https://files.example/api/auth/callback/company-sso',
         }),
       ],
       callbackBaseUri: 'https://auth.example',
@@ -160,6 +161,24 @@ describe('OAuthProvidersSection', () => {
     })
   })
 
+  it('saves letting new users sign up with a provider [spec: auth-providers/sso-sign-up-admin]', async () => {
+    vi.mocked(listAuthProviders).mockResolvedValue({
+      items: [makeProvider({})],
+      callbackBaseUri: 'https://auth.example',
+    })
+    vi.mocked(upsertAuthProvider).mockResolvedValue(makeProvider({}))
+    renderSection()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'common.edit' }))
+    const toggle = await screen.findByRole('switch', { name: /admin\.auth\.allowSignUp/ })
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(toggle)
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }))
+
+    await waitFor(() => expect(upsertAuthProvider).toHaveBeenCalled())
+    expect(vi.mocked(upsertAuthProvider).mock.calls.at(-1)?.[1]).toMatchObject({ allowSignUp: true })
+  })
+
   it('uses callbackBaseUri from the provider list when previewing a new OIDC provider', async () => {
     vi.mocked(listAuthProviders).mockResolvedValue({
       items: [],
@@ -176,7 +195,7 @@ describe('OAuthProvidersSection', () => {
 
     await waitFor(() => {
       expect((screen.getByLabelText('admin.auth.callbackUri') as HTMLInputElement).value).toBe(
-        'https://auth.configured.example/api/auth/oauth2/callback/new-sso',
+        'https://auth.configured.example/api/auth/callback/new-sso',
       )
     })
   })

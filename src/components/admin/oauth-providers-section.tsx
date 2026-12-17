@@ -39,6 +39,7 @@ interface FormState {
   scopes: string
   displayName: string
   iconUrl: string
+  allowSignUp: boolean
 }
 
 // The provider id travels in the path; each other request field sits under the form field of
@@ -52,6 +53,7 @@ const SERVER_FIELDS: ServerFieldMap<keyof FormState> = {
   scopes: 'scopes',
   displayName: 'displayName',
   iconUrl: 'iconUrl',
+  allowSignUp: 'allowSignUp',
 }
 
 const emptyForm: FormState = {
@@ -64,6 +66,7 @@ const emptyForm: FormState = {
   scopes: '',
   displayName: '',
   iconUrl: '',
+  allowSignUp: false,
 }
 
 function providerName(providerId: string): string {
@@ -91,10 +94,10 @@ function ProviderLabel({
   )
 }
 
-function draftCallbackUri(type: ProviderType, providerId: string, callbackBaseUri: string): string {
+function draftCallbackUri(providerId: string, callbackBaseUri: string): string {
   if (!providerId) return ''
-  const path = type === 'oidc' ? '/api/auth/oauth2/callback' : '/api/auth/callback'
-  return `${callbackBaseUri.replace(/\/$/, '')}${path}/${providerId}`
+  // Built-in and OIDC providers share Better Auth's core /callback/:id route.
+  return `${callbackBaseUri.replace(/\/$/, '')}/api/auth/callback/${providerId}`
 }
 
 export function OAuthProvidersSection() {
@@ -122,6 +125,7 @@ export function OAuthProvidersSection() {
         enabled: form.enabled,
         displayName: form.displayName.trim(),
         iconUrl: form.iconUrl.trim(),
+        allowSignUp: form.allowSignUp,
         ...(form.type === 'oidc'
           ? {
               discoveryUrl: form.discoveryUrl,
@@ -176,6 +180,7 @@ export function OAuthProvidersSection() {
       scopes: p.scopes?.join(', ') ?? '',
       displayName: p.displayName ?? '',
       iconUrl: p.iconUrl ?? '',
+      allowSignUp: p.allowSignUp,
     })
     setEditingId(p.providerId)
     setEditingCallbackUri(p.callbackUri)
@@ -191,7 +196,7 @@ export function OAuthProvidersSection() {
   const update = (patch: Partial<FormState>) => setForm((prev) => ({ ...prev, ...patch }))
   const callbackBaseUri = data?.callbackBaseUri
   const callbackUri = form.providerId
-    ? (editingCallbackUri ?? (callbackBaseUri ? draftCallbackUri(form.type, form.providerId, callbackBaseUri) : ''))
+    ? (editingCallbackUri ?? (callbackBaseUri ? draftCallbackUri(form.providerId, callbackBaseUri) : ''))
     : ''
 
   return (
@@ -470,6 +475,14 @@ export function OAuthProvidersSection() {
           label={t('admin.auth.enabled')}
           checked={form.enabled}
           onCheckedChange={(checked) => update({ enabled: checked })}
+        />
+        <AdminSwitchField
+          id="oauth-provider-allow-sign-up"
+          error={errorFor('allowSignUp')}
+          label={t('admin.auth.allowSignUp')}
+          description={t('admin.auth.allowSignUpHint')}
+          checked={form.allowSignUp}
+          onCheckedChange={(checked) => update({ allowSignUp: checked })}
         />
 
         <p className="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">

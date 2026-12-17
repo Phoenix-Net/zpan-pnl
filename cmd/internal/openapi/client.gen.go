@@ -5717,6 +5717,7 @@ type AuditEventPage struct {
 
 // AuthProvider defines model for AuthProvider.
 type AuthProvider struct {
+	AllowSignUp  bool      `json:"allowSignUp"`
 	CallbackUri  string    `json:"callbackUri"`
 	ClientId     string    `json:"clientId"`
 	ClientSecret string    `json:"clientSecret"`
@@ -8550,6 +8551,7 @@ type ListAuditEventsParams struct {
 
 // UpsertAuthProviderJSONBody defines parameters for UpsertAuthProvider.
 type UpsertAuthProviderJSONBody struct {
+	AllowSignUp  *bool                          `json:"allowSignUp,omitempty"`
 	ClientId     string                         `json:"clientId"`
 	ClientSecret string                         `json:"clientSecret"`
 	DiscoveryUrl *string                        `json:"discoveryUrl,omitempty"`

@@ -187,7 +187,7 @@ describe('auth-provider usecase', () => {
         expect(out.config.type).toBe('oidc')
         expect(out.config.discoveryUrl).toBe(oidcInput.discoveryUrl)
         expect(out.config.scopes).toEqual(oidcInput.scopes)
-        expect(out.config.callbackUri).toBe('https://files.example/api/auth/oauth2/callback/my-oidc')
+        expect(out.config.callbackUri).toBe('https://files.example/api/auth/callback/my-oidc')
       }
       expect(set).toHaveBeenCalledOnce()
     })
