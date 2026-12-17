@@ -20,6 +20,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useBranding } from '@/components/branding/BrandingProvider'
 import { Badge } from '@/components/ui/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { FitText } from '@/components/ui/fit-text'
 import {
   Sidebar,
   SidebarContent,
@@ -75,8 +76,8 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="gap-2 px-3 pt-3 pb-1">
         <div className="-mx-3 flex items-center gap-2.5 border-b px-4 pb-3">
-          <img src={branding.logo_url ?? '/logo.png'} alt={siteName} className="size-8" />
-          <span className="text-lg font-semibold">{siteName}</span>
+          <img src={branding.logo_url ?? '/logo.png'} alt={siteName} className="size-8 shrink-0" />
+          <FitText text={siteName} className="flex-1 font-semibold leading-7" />
         </div>
         <OrgSwitcher />
       </SidebarHeader>
