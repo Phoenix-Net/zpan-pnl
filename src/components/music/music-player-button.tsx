@@ -1,7 +1,7 @@
 import { MediaPlayer, MediaProvider } from '@vidstack/react'
 import { DefaultAudioLayout, defaultLayoutIcons } from '@vidstack/react/player/layouts/default'
-import { Music } from 'lucide-react'
-import { useId } from 'react'
+import { AlertCircle, Download, Music } from 'lucide-react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { previewSource } from '@/components/preview/file-preview-content'
@@ -70,6 +70,51 @@ function TrackButton({
   )
 }
 
+/**
+ * Reports a track the browser cannot play. Vidstack lists the URL as a <source>; when
+ * the browser rejects it (an unsupported or undecodable format, such as Apple Lossless
+ * in an .m4a outside Safari) the error fires on that <source> and does not bubble, so
+ * the player's own onError never sees it. A capture listener here does.
+ */
+function PlaybackFailureWatch({ onFailure, children }: { onFailure: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const onFailureRef = useRef(onFailure)
+  onFailureRef.current = onFailure
+
+  useEffect(() => {
+    const container = ref.current
+    if (!container) return
+    const onSourceError = (event: Event) => {
+      if (event.target instanceof HTMLSourceElement) onFailureRef.current()
+    }
+    container.addEventListener('error', onSourceError, true)
+    return () => container.removeEventListener('error', onSourceError, true)
+  }, [])
+
+  return <div ref={ref}>{children}</div>
+}
+
+function PlaybackUnavailable({ track }: { track: MusicTrack }) {
+  const { t } = useTranslation()
+  return (
+    <div role="alert" className="flex gap-3 rounded-md border bg-background p-3">
+      <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="space-y-1">
+          <p className="text-sm font-medium">{t('music.cantPlay')}</p>
+          <p className="text-xs text-muted-foreground">{t('music.cantPlayHint')}</p>
+        </div>
+        <Button asChild size="sm" variant="outline">
+          <a href={track.downloadUrl} download={track.name} target="_blank" rel="noopener noreferrer">
+            <Download className="mr-2 size-4" />
+            {t('music.download')}
+          </a>
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 export function MusicPlayerButton() {
   const { t } = useTranslation()
   const menuContainerId = useId()
@@ -87,6 +132,10 @@ export function MusicPlayerButton() {
 
   const currentTrack = player.currentTrack
   const selectedTrack = player.selectedTrack
+  // Keyed by source, so playing the track again (a fresh link) tries once more.
+  const currentSrc = currentTrack ? previewSource(currentTrack) : null
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const playbackFailed = currentSrc !== null && failedSrc === currentSrc
 
   return (
     <Popover open={player.open} onOpenChange={player.setOpen}>
@@ -119,28 +168,35 @@ export function MusicPlayerButton() {
                   {currentTrack.album && <p className="truncate text-xs text-muted-foreground">{currentTrack.album}</p>}
                 </div>
               </div>
-              <MediaPlayer
-                title={currentTrack.name}
-                artist={currentTrack.artist}
-                artwork={currentTrack.coverUrl ? [{ src: currentTrack.coverUrl }] : null}
-                src={{
-                  src: previewSource(currentTrack),
-                  type: mimeFromExt(currentTrack.name, 'audio') as 'audio/mpeg',
-                }}
-                viewType="audio"
-                autoPlay
-                crossOrigin
-                className="w-full [--audio-bg:transparent] [--audio-border:0] [--audio-border-radius:0] [--audio-filter:none]"
-              >
-                <MediaProvider />
-                <DefaultAudioLayout
-                  icons={defaultLayoutIcons}
-                  menuContainer={`#${menuContainerId}`}
-                  noModal
-                  // The panel's header already names the track; the bar keeps its room for the controls.
-                  slots={{ title: null, chapterTitle: null }}
-                />
-              </MediaPlayer>
+              {playbackFailed ? (
+                <PlaybackUnavailable track={currentTrack} />
+              ) : (
+                <PlaybackFailureWatch onFailure={() => setFailedSrc(currentSrc)}>
+                  <MediaPlayer
+                    title={currentTrack.name}
+                    artist={currentTrack.artist}
+                    artwork={currentTrack.coverUrl ? [{ src: currentTrack.coverUrl }] : null}
+                    src={{
+                      src: previewSource(currentTrack),
+                      type: mimeFromExt(currentTrack.name, 'audio') as 'audio/mpeg',
+                    }}
+                    viewType="audio"
+                    autoPlay
+                    crossOrigin
+                    onError={() => setFailedSrc(currentSrc)}
+                    className="w-full [--audio-bg:transparent] [--audio-border:0] [--audio-border-radius:0] [--audio-filter:none]"
+                  >
+                    <MediaProvider />
+                    <DefaultAudioLayout
+                      icons={defaultLayoutIcons}
+                      menuContainer={`#${menuContainerId}`}
+                      noModal
+                      // The panel's header already names the track; the bar keeps its room for the controls.
+                      slots={{ title: null, chapterTitle: null }}
+                    />
+                  </MediaPlayer>
+                </PlaybackFailureWatch>
+              )}
               <div id={menuContainerId} className="zpan-music-menus" />
             </div>
           ) : (
