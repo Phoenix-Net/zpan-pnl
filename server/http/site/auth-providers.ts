@@ -1,5 +1,10 @@
 import { z } from '@hono/zod-openapi'
 import { AuthorizationScope } from '@shared/authorization'
+import {
+  isProviderIconUrl,
+  MAX_PROVIDER_DISPLAY_NAME_LENGTH,
+  MAX_PROVIDER_ICON_URL_LENGTH,
+} from '@shared/oauth-providers'
 import type { Env } from '../../middleware/platform'
 import { deleteAuthProvider, listAuthProviderSettings, upsertAuthProvider } from '../../usecases/site/auth-provider'
 import { authRoute, errorResponse, jsonBody, jsonContent } from '../openapi'
@@ -17,6 +22,8 @@ const authProviderSchema = z
     clientId: z.string(),
     discoveryUrl: z.string().nullable(),
     scopes: z.array(z.string()).nullable(),
+    displayName: z.string().nullable(),
+    iconUrl: z.string().nullable(),
     callbackUri: z.string(),
     clientSecret: z.string(),
   })
@@ -51,6 +58,14 @@ const upsertSchema = z.object({
   enabled: z.boolean(),
   discoveryUrl: z.string().url().optional(),
   scopes: z.array(z.string()).optional(),
+  // An empty string clears the field back to the provider's own name or icon.
+  displayName: z.string().trim().max(MAX_PROVIDER_DISPLAY_NAME_LENGTH).optional(),
+  iconUrl: z
+    .string()
+    .trim()
+    .max(MAX_PROVIDER_ICON_URL_LENGTH)
+    .refine((value) => value === '' || isProviderIconUrl(value), { message: 'Enter an http(s) image URL' })
+    .optional(),
 })
 
 const listRoute = authRoute(

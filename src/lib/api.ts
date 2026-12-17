@@ -970,6 +970,7 @@ export function listAuthProviders() {
   return unwrap<AuthProviderList>(authProviders.index.$get())
 }
 
+// `displayName` and `iconUrl` may be '' to clear a customization.
 export function upsertAuthProvider(providerId: string, data: Omit<OAuthProviderConfig, 'providerId'>) {
   return unwrap<AuthProvider>(authProviders[':providerId'].$put({ param: { providerId }, json: data }))
 }

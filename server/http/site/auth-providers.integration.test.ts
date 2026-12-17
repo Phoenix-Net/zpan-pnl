@@ -65,7 +65,7 @@ describe('Auth Providers — configz projection', () => {
     await putProvider(app, admin, 'github', githubConfig)
 
     const providers = await publicProviders(app)
-    expect(providers[0]).toEqual({ id: 'github', type: 'builtin', name: 'GitHub', icon: 'github' })
+    expect(providers[0]).toEqual({ id: 'github', type: 'builtin', name: 'GitHub', icon: 'github', iconUrl: null })
     expect(JSON.stringify(providers)).not.toContain('client-id-123')
     expect(JSON.stringify(providers)).not.toContain('super-secret-value')
   })
@@ -91,6 +91,41 @@ describe('Auth Providers — configz projection', () => {
     expect(providers).toHaveLength(1)
     expect(providers[0].name).toBe('my-custom-oidc')
     expect(providers[0].icon).toBe('my-custom-oidc')
+  })
+
+  it('puts a custom button name and icon on the sign-in button [spec: auth-providers/button-custom]', async () => {
+    const { app } = await createTestApp()
+    const admin = await adminHeaders(app)
+
+    const saved = await putProvider(app, admin, 'pocket', {
+      ...oidcConfig,
+      displayName: '  Pocket ID ',
+      iconUrl: 'https://id.example.com/logo.png',
+    })
+    expect(saved.status).toBe(200)
+    expect(await saved.json()).toMatchObject({
+      name: 'Pocket ID',
+      displayName: 'Pocket ID',
+      iconUrl: 'https://id.example.com/logo.png',
+    })
+
+    const [provider] = await publicProviders(app)
+    expect(provider).toMatchObject({ id: 'pocket', name: 'Pocket ID', iconUrl: 'https://id.example.com/logo.png' })
+
+    // Saving them empty goes back to the provider's own name and icon.
+    await putProvider(app, admin, 'pocket', { ...oidcConfig, displayName: '', iconUrl: '' })
+    expect((await publicProviders(app))[0]).toMatchObject({ name: 'pocket', iconUrl: null })
+  })
+
+  it('rejects a button icon that is not an http(s) URL', async () => {
+    const { app } = await createTestApp()
+    const admin = await adminHeaders(app)
+    for (const iconUrl of ['javascript:alert(1)', 'data:image/png;base64,AAAA', 'not a url']) {
+      const res = await putProvider(app, admin, 'pocket', { ...oidcConfig, iconUrl })
+      expect(res.status).toBe(400)
+    }
+    const tooLong = await putProvider(app, admin, 'pocket', { ...oidcConfig, displayName: 'x'.repeat(41) })
+    expect(tooLong.status).toBe(400)
   })
 
   it('disabled provider does not appear in public list', async () => {

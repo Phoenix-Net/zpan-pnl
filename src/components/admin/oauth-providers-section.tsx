@@ -37,6 +37,8 @@ interface FormState {
   enabled: boolean
   discoveryUrl: string
   scopes: string
+  displayName: string
+  iconUrl: string
 }
 
 // The provider id travels in the path; each other request field sits under the form field of
@@ -48,6 +50,8 @@ const SERVER_FIELDS: ServerFieldMap<keyof FormState> = {
   enabled: 'enabled',
   discoveryUrl: 'discoveryUrl',
   scopes: 'scopes',
+  displayName: 'displayName',
+  iconUrl: 'iconUrl',
 }
 
 const emptyForm: FormState = {
@@ -58,6 +62,8 @@ const emptyForm: FormState = {
   enabled: true,
   discoveryUrl: '',
   scopes: '',
+  displayName: '',
+  iconUrl: '',
 }
 
 function providerName(providerId: string): string {
@@ -68,12 +74,18 @@ function providerIcon(providerId: string): string {
   return OAuthProviderMeta[providerId]?.icon ?? providerId
 }
 
-function ProviderLabel({ providerId }: { providerId: string }) {
-  const name = providerName(providerId)
-
+function ProviderLabel({
+  providerId,
+  name = providerName(providerId),
+  iconUrl,
+}: {
+  providerId: string
+  name?: string
+  iconUrl?: string | null
+}) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <OAuthProviderIcon icon={providerIcon(providerId)} name={name} />
+      <OAuthProviderIcon icon={providerIcon(providerId)} name={name} iconUrl={iconUrl} />
       <span className="truncate">{name}</span>
     </span>
   )
@@ -108,6 +120,8 @@ export function OAuthProvidersSection() {
         clientId: form.clientId,
         clientSecret: form.clientSecret,
         enabled: form.enabled,
+        displayName: form.displayName.trim(),
+        iconUrl: form.iconUrl.trim(),
         ...(form.type === 'oidc'
           ? {
               discoveryUrl: form.discoveryUrl,
@@ -160,6 +174,8 @@ export function OAuthProvidersSection() {
       enabled: p.enabled,
       discoveryUrl: p.discoveryUrl ?? '',
       scopes: p.scopes?.join(', ') ?? '',
+      displayName: p.displayName ?? '',
+      iconUrl: p.iconUrl ?? '',
     })
     setEditingId(p.providerId)
     setEditingCallbackUri(p.callbackUri)
@@ -212,7 +228,7 @@ export function OAuthProvidersSection() {
               {providers.map((p) => (
                 <TableRow key={p.providerId} className="border-b last:border-0 hover:bg-muted/30">
                   <TableCell className="min-w-0 px-4 py-3 font-medium">
-                    <ProviderLabel providerId={p.providerId} />
+                    <ProviderLabel providerId={p.providerId} name={p.name} iconUrl={p.iconUrl} />
                   </TableCell>
                   <TableCell className="min-w-0 px-4 py-3">
                     <div className="truncate font-mono text-muted-foreground text-xs" title={p.clientId}>
@@ -409,6 +425,44 @@ export function OAuthProvidersSection() {
             </AdminFormField>
           </>
         )}
+
+        <AdminFormField
+          id="oauth-display-name"
+          error={errorFor('displayName')}
+          label={t('admin.auth.displayName')}
+          help={t('admin.auth.displayNameHint')}
+        >
+          <Input
+            value={form.displayName}
+            maxLength={40}
+            onChange={(e) => update({ displayName: e.target.value })}
+            placeholder={form.providerId ? providerName(form.providerId) : t('admin.auth.displayNamePlaceholder')}
+          />
+        </AdminFormField>
+        <AdminFormField
+          id="oauth-icon-url"
+          error={errorFor('iconUrl')}
+          label={t('admin.auth.iconUrl')}
+          help={t('admin.auth.iconUrlHint')}
+        >
+          {(controlProps) => (
+            <div className="flex items-center gap-2">
+              <Input
+                {...controlProps}
+                value={form.iconUrl}
+                onChange={(e) => update({ iconUrl: e.target.value })}
+                placeholder={t('admin.auth.iconUrlPlaceholder')}
+              />
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-muted/40">
+                <OAuthProviderIcon
+                  icon={providerIcon(form.providerId)}
+                  name={form.displayName || providerName(form.providerId) || '?'}
+                  iconUrl={/^https?:\/\//.test(form.iconUrl.trim()) ? form.iconUrl.trim() : null}
+                />
+              </span>
+            </div>
+          )}
+        </AdminFormField>
 
         <AdminSwitchField
           id="oauth-provider-enabled"
