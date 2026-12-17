@@ -77,18 +77,24 @@ export function AuthCard({
   children?: ReactNode
 }) {
   const { logoUrl, name } = useAuthBrand()
-  // The title shrinks (24px → 16px) to stay on one line; a title too long even then wraps.
-  const titleRef = useFitText<HTMLHeadingElement>({ max: 24, min: 16, content: title, overflow: 'wrap' })
+  // The title shrinks (20px → 15px) to stay on one line; a title too long even then wraps.
+  const titleRef = useFitText<HTMLHeadingElement>({ max: 20, min: 15, content: title, overflow: 'wrap' })
+  // The line under it does the same, from 14px to 12px.
+  const subtitleRef = useFitText<HTMLDivElement>({ max: 14, min: 12, content: subtitle, overflow: 'wrap' })
   return (
     <div className="w-full max-w-sm space-y-6">
       <div className="space-y-6 rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
         <div className="flex flex-col items-center gap-4 text-center">
           <img src={logoUrl} alt="" className="size-12 object-contain" />
           <div className="space-y-1.5">
-            <h1 ref={titleRef} className="text-2xl font-semibold leading-tight">
+            <h1 ref={titleRef} className="text-xl font-semibold leading-tight">
               <TitleWithWordmark title={title} name={name} />
             </h1>
-            {subtitle && <div className="text-sm text-muted-foreground">{subtitle}</div>}
+            {subtitle && (
+              <div ref={subtitleRef} className="text-sm text-muted-foreground">
+                {subtitle}
+              </div>
+            )}
           </div>
         </div>
         {children}
@@ -132,20 +138,11 @@ export function AuthFormError({ message }: { message: string }) {
 }
 
 /** Above three providers the email form folds behind this button, which says when email was the last method used. */
-export function AuthEmailToggle({
-  label,
-  lastUsedLabel,
-  onExpand,
-}: {
-  label: string
-  lastUsedLabel?: string
-  onExpand: () => void
-}) {
+export function AuthEmailToggle({ label, onExpand }: { label: string; onExpand: () => void }) {
   return (
     <Button type="button" variant="ghost" className="w-full text-muted-foreground" onClick={onExpand}>
       {label}
       <ChevronDown className="size-4" />
-      {lastUsedLabel && <span className="text-xs font-normal">{lastUsedLabel}</span>}
     </Button>
   )
 }

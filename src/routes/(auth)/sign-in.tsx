@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthBrand } from '@/components/auth/auth-brand'
 import { AuthCard, AuthDivider, AuthEmailToggle, AuthFormError } from '@/components/auth/auth-layout'
-import { LastUsedBadge } from '@/components/auth/last-used-badge'
 import { ProviderCaptcha } from '@/components/captcha/provider-captcha'
 import { OAuthButtons, useOAuthProviders } from '@/components/oauth-buttons'
 import { Button } from '@/components/ui/button'
@@ -12,8 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useSiteConfig } from '@/hooks/use-site-config'
 import { absoluteAuthCallbackURL } from '@/lib/auth-callback'
-import { authClient, signIn } from '@/lib/auth-client'
-import { isCredentialLoginMethod } from '@/lib/last-login-method'
+import { signIn } from '@/lib/auth-client'
 import { isEmailFormCollapsed } from '@/lib/sign-in-email-form'
 import { clearSignInRedirect, loadSignInRedirect } from '@/lib/sign-in-redirect'
 
@@ -40,7 +38,6 @@ function SignIn() {
   const [loading, setLoading] = useState(false)
   const [formExpanded, setFormExpanded] = useState(false)
   const [captchaToken, setCaptchaToken] = useState('')
-  const usedCredentialsLast = isCredentialLoginMethod(authClient.getLastUsedLoginMethod())
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -89,18 +86,10 @@ function SignIn() {
 
   return (
     <AuthCard title={t('auth.signInTitle', { name })} subtitle={tagline} footer={signUpLink}>
-      <OAuthButtons
-        showLastUsed
-        callbackURL={callbackURL}
-        onSignIn={() => clearSignInRedirect(window.sessionStorage)}
-      />
+      <OAuthButtons callbackURL={callbackURL} onSignIn={() => clearSignInRedirect(window.sessionStorage)} />
       {providers.length > 0 && <AuthDivider label={t('auth.orDivider')} />}
       {isEmailFormCollapsed(providers.length, formExpanded) ? (
-        <AuthEmailToggle
-          label={t('auth.signInWithEmail')}
-          lastUsedLabel={usedCredentialsLast ? t('auth.lastUsed') : undefined}
-          onExpand={() => setFormExpanded(true)}
-        />
+        <AuthEmailToggle label={t('auth.signInWithEmail')} onExpand={() => setFormExpanded(true)} />
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -141,7 +130,6 @@ function SignIn() {
           <AuthFormError message={error} />
           <Button type="submit" className="relative w-full" disabled={loading || (captcha?.enabled && !captchaToken)}>
             {loading ? t('auth.signingIn') : t('auth.signIn')}
-            {usedCredentialsLast && <LastUsedBadge />}
           </Button>
         </form>
       )}

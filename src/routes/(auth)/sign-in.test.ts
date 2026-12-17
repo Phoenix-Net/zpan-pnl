@@ -1,7 +1,6 @@
 import { SignupMode } from '@shared/constants'
 import { describe, expect, it } from 'vitest'
 import { absoluteAuthCallbackURL } from '@/lib/auth-callback'
-import { isCredentialLoginMethod } from '@/lib/last-login-method'
 
 // SignIn is a React rendering component. The project has no jsdom or
 // @testing-library/react setup, so we cannot render it here.
@@ -110,16 +109,6 @@ describe('SignIn — default callback URL', () => {
 
     expect(emailCallback).not.toMatch(/https?:\/\//)
     expect(emailCallback).not.toContain('%252F')
-  })
-})
-
-describe('SignIn — last login method', () => {
-  it.each(['email', 'username'])('treats %s as the credential form', (method) => {
-    expect(isCredentialLoginMethod(method)).toBe(true)
-  })
-
-  it.each(['github', 'google', null])('does not treat %s as the credential form', (method) => {
-    expect(isCredentialLoginMethod(method)).toBe(false)
   })
 })
 

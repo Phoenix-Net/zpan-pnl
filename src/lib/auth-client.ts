@@ -2,7 +2,6 @@ import { apiKeyClient } from '@better-auth/api-key/client'
 import {
   adminClient,
   deviceAuthorizationClient,
-  lastLoginMethodClient,
   organizationClient,
   twoFactorClient,
   usernameClient,
@@ -25,7 +24,6 @@ export const authClient = createAuthClient({
     adminClient(),
     apiKeyClient(),
     deviceAuthorizationClient(),
-    lastLoginMethodClient(),
     // No redirect option: the sign-in page sends a challenged sign-in to /two-factor itself.
     twoFactorClient(),
   ],
