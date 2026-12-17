@@ -48,6 +48,7 @@ export const AUDIT_EVENT_ACTIONS = [
   'site_invitation_revoke',
   'user_disable',
   'user_two_factor_reset',
+  'user_role_update',
   'user_enable',
   'user_register',
   'user_delete',

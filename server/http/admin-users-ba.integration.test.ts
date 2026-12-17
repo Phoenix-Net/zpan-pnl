@@ -167,4 +167,58 @@ describe('better-auth admin user endpoints (migration target)', () => {
     expect(res.status).toBe(403)
     expect(await db.all(sql`SELECT id FROM user WHERE id = ${userId}`)).toEqual([{ id: userId }])
   })
+
+  it('POST /api/auth/admin/set-role promotes and demotes a member, audited [spec: users/set-role]', async () => {
+    const { app, db } = await createTestApp()
+    const headers = await adminCookie(app)
+    await authedHeaders(app, 'promote-me@example.com', 'password123456')
+    const [{ id: userId }] = await db.all<{ id: string }>(
+      sql`SELECT id FROM user WHERE email = 'promote-me@example.com'`,
+    )
+    const [{ id: adminId }] = await db.all<{ id: string }>(sql`SELECT id FROM user WHERE email = 'admin@example.com'`)
+
+    const setRole = (role: string) =>
+      app.request('/api/auth/admin/set-role', {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, role }),
+      })
+
+    expect((await setRole('admin')).status).toBe(200)
+    expect(await db.all(sql`SELECT role FROM user WHERE id = ${userId}`)).toEqual([{ role: 'admin' }])
+
+    expect((await setRole('user')).status).toBe(200)
+    expect(await db.all(sql`SELECT role FROM user WHERE id = ${userId}`)).toEqual([{ role: 'user' }])
+
+    const events = await db.all<{ user_id: string; target_id: string; metadata: string }>(
+      sql`SELECT user_id, target_id, metadata FROM audit_events WHERE action = 'user_role_update' ORDER BY created_at, id`,
+    )
+    expect(events.map((e) => [e.user_id, e.target_id, JSON.parse(e.metadata).newRole])).toEqual([
+      [adminId, userId, 'admin'],
+      [adminId, userId, 'user'],
+    ])
+  })
+
+  it('refuses unknown roles and changes to your own role [spec: users/set-role-guard]', async () => {
+    const { app, db } = await createTestApp()
+    const headers = await adminCookie(app)
+    await authedHeaders(app, 'member@example.com', 'password123456')
+    const [{ id: userId }] = await db.all<{ id: string }>(sql`SELECT id FROM user WHERE email = 'member@example.com'`)
+    const [{ id: adminId }] = await db.all<{ id: string }>(sql`SELECT id FROM user WHERE email = 'admin@example.com'`)
+
+    const setRole = (target: string, role: unknown) =>
+      app.request('/api/auth/admin/set-role', {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: target, role }),
+      })
+
+    expect((await setRole(userId, 'superadmin')).status).toBe(400)
+    expect((await setRole(userId, ['admin', 'user'])).status).toBe(400)
+    expect((await setRole(adminId, 'user')).status).toBe(400)
+
+    expect(await db.all(sql`SELECT role FROM user WHERE id = ${adminId}`)).toEqual([{ role: 'admin' }])
+    expect(await db.all(sql`SELECT role FROM user WHERE id = ${userId}`)).not.toEqual([{ role: 'admin' }])
+    expect(await db.all(sql`SELECT 1 FROM audit_events WHERE action = 'user_role_update'`)).toEqual([])
+  })
 })

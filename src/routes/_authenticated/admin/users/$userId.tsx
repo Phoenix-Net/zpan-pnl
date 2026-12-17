@@ -40,7 +40,7 @@ import {
   listUserEntitlements,
   revokeUserEntitlement,
 } from '@/lib/api'
-import { adminGetUser, adminResetTwoFactor, useSession } from '@/lib/auth-client'
+import { adminGetUser, adminResetTwoFactor, adminSetUserRole, useSession } from '@/lib/auth-client'
 import { formatDate, formatSize, formatStorageUsage, getInitials } from '@/lib/format'
 
 export const Route = createFileRoute('/_authenticated/admin/users/$userId')({
@@ -79,6 +79,20 @@ export function AdminUserDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'users', userId, 'activity'] })
       toast.success(t('admin.users.twoFactorResetDone'))
       setResetTwoFactorOpen(false)
+    },
+    onError: (err) => {
+      toast.error(err.message)
+    },
+  })
+
+  const [roleChangeOpen, setRoleChangeOpen] = useState(false)
+  const roleMutation = useMutation({
+    mutationFn: (role: 'admin' | 'user') => adminSetUserRole(userId, role),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users', userId, 'activity'] })
+      toast.success(t('admin.users.roleChanged'))
+      setRoleChangeOpen(false)
     },
     onError: (err) => {
       toast.error(err.message)
@@ -140,6 +154,7 @@ export function AdminUserDetailPage() {
     [entitlementsQuery.data?.items],
   )
   const displayName = user ? user.name || user.username || user.email : ''
+  const isAdminUser = user?.role === 'admin'
   const statusLabel = user?.banned ? t('admin.users.disabled') : t('admin.users.active')
   const statusVariant = user?.banned ? 'destructive' : 'secondary'
   const quota = quotaQuery.data
@@ -225,10 +240,17 @@ export function AdminUserDetailPage() {
                 {user.twoFactorEnabled ? t('settings.twoFactor.statusOn') : t('settings.twoFactor.statusOff')}
               </Badge>
             </div>
-            {user.twoFactorEnabled && session?.user.id !== user.id && (
-              <Button variant="outline" size="sm" onClick={() => setResetTwoFactorOpen(true)}>
-                {t('admin.users.twoFactorReset')}
-              </Button>
+            {session?.user.id !== user.id && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="outline" size="sm" onClick={() => setRoleChangeOpen(true)}>
+                  {isAdminUser ? t('admin.users.makeMember') : t('admin.users.makeAdmin')}
+                </Button>
+                {user.twoFactorEnabled && (
+                  <Button variant="outline" size="sm" onClick={() => setResetTwoFactorOpen(true)}>
+                    {t('admin.users.twoFactorReset')}
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         </CardContent>
@@ -364,6 +386,39 @@ export function AdminUserDetailPage() {
         target={{ kind: 'user', id: user.id, name: displayName }}
         entitlement={editTarget}
       />
+
+      <Dialog open={roleChangeOpen} onOpenChange={setRoleChangeOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {isAdminUser
+                ? t('admin.users.makeMemberTitle', { name: displayName })
+                : t('admin.users.makeAdminTitle', { name: displayName })}
+            </DialogTitle>
+            <DialogDescription>
+              {isAdminUser
+                ? t('admin.users.makeMemberConfirm', { name: displayName })
+                : t('admin.users.makeAdminConfirm')}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRoleChangeOpen(false)} disabled={roleMutation.isPending}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant={isAdminUser ? 'default' : 'destructive'}
+              onClick={() => roleMutation.mutate(isAdminUser ? 'user' : 'admin')}
+              disabled={roleMutation.isPending}
+            >
+              {roleMutation.isPending
+                ? t('common.loading')
+                : isAdminUser
+                  ? t('admin.users.makeMember')
+                  : t('admin.users.makeAdmin')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={resetTwoFactorOpen} onOpenChange={setResetTwoFactorOpen}>
         <DialogContent>
