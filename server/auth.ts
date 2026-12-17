@@ -13,6 +13,7 @@ import {
   lastLoginMethod,
   openAPI,
   organization,
+  twoFactor,
   username,
 } from 'better-auth/plugins'
 import { genericOAuth } from 'better-auth/plugins/generic-oauth'
@@ -69,6 +70,7 @@ import { handleOAuthClientRegistrationManagement } from './auth/oauth-client-reg
 import { oauthPushedAuthorizationRequests } from './auth/oauth-par'
 import { createOAuthProviderOptions } from './auth/oauth-provider'
 import { withApiAuthorizationDefaults, withWorkspaceConsent } from './auth/oauth-request-defaults'
+import { adminTwoFactorReset } from './auth/two-factor-reset'
 import type { AuthSecretConfig } from './auth-secrets'
 import { createDeps } from './composition'
 import * as authSchema from './db/auth-schema'
@@ -847,6 +849,26 @@ export async function createAuth(
         },
       }),
       username(),
+      // Optional TOTP second factor for password (email/username) sign-ins.
+      // Social and OIDC sign-ins are not challenged; their provider owns MFA.
+      // The client passes the site name as the issuer shown in authenticator apps.
+      twoFactor({ issuer: 'ZPan' }),
+      // Admin escape hatch for a user who lost both their authenticator and backup codes.
+      adminTwoFactorReset({
+        audit: async ({ actorId, targetUserId, orgId }) => {
+          if (!orgId) return
+          await recordAuditEffect('user_two_factor_reset', () =>
+            createAuditRepo(db).record({
+              orgId,
+              userId: actorId,
+              action: 'user_two_factor_reset',
+              targetType: 'user',
+              targetId: targetUserId,
+              targetName: targetUserId,
+            }),
+          )
+        },
+      }),
       lastLoginMethod({
         customResolveMethod: (ctx) => (ctx.path === '/sign-in/username' ? 'username' : null),
       }),

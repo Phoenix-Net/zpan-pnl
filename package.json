@@ -99,6 +99,7 @@
     "paseto-ts": "^2.0.6",
     "pdfjs-dist": "^6.2.108",
     "posthog-node": "^5.36.4",
+    "qrcode.react": "^4.2.0",
     "radix-ui": "^1.4.3",
     "react": "^19.2.5",
     "react-day-picker": "^10.0.1",
@@ -177,7 +178,9 @@
   },
   "pnpm": {
     "auditConfig": {
-      "ignoreGhsas": ["GHSA-fc5q-39xc-vjpf"]
+      "ignoreGhsas": [
+        "GHSA-fc5q-39xc-vjpf"
+      ]
     },
     "peerDependencyRules": {
       "allowedVersions": {

@@ -30,11 +30,23 @@ const AUTH_SCHEMA_SQL = `
     ban_expires INTEGER,
     username TEXT UNIQUE,
     display_username TEXT,
+    two_factor_enabled INTEGER DEFAULT 0,
     last_active_at INTEGER,
     created_at INTEGER NOT NULL DEFAULT (cast(unixepoch('subsecond') * 1000 as integer)),
     updated_at INTEGER NOT NULL DEFAULT (cast(unixepoch('subsecond') * 1000 as integer))
   );
   CREATE INDEX IF NOT EXISTS user_lastActiveAt_idx ON user(last_active_at);
+  CREATE TABLE IF NOT EXISTS twoFactor (
+    id TEXT PRIMARY KEY,
+    secret TEXT NOT NULL,
+    backup_codes TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+    verified INTEGER DEFAULT 1,
+    failed_verification_count INTEGER DEFAULT 0,
+    locked_until INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS twoFactor_secret_idx ON twoFactor(secret);
+  CREATE INDEX IF NOT EXISTS twoFactor_user_id_idx ON twoFactor(user_id);
   CREATE TABLE IF NOT EXISTS session (
     id TEXT PRIMARY KEY,
     expires_at INTEGER NOT NULL,

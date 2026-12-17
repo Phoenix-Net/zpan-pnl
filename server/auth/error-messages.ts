@@ -202,6 +202,23 @@ export const ZH_AUTH_ERROR_MESSAGES: Record<string, string> = {
   INVALID_OAUTH_CONFIGURATION: '第三方登录配置无效',
   TOKEN_URL_NOT_FOUND: '第三方登录配置无效：缺少令牌地址。',
 
+  // Two-factor authentication
+  OTP_NOT_ENABLED: '未启用一次性验证码',
+  OTP_NOT_CONFIGURED: '一次性验证码不可用',
+  OTP_HAS_EXPIRED: '验证码已过期',
+  TOTP_NOT_ENABLED: '未启用身份验证器',
+  TOTP_ALREADY_ENABLED: '已启用身份验证器',
+  TOTP_NOT_CONFIGURED: '身份验证器不可用',
+  TWO_FACTOR_NOT_ENABLED: '未启用两步验证',
+  BACKUP_CODES_NOT_ENABLED: '未启用备用码',
+  INVALID_BACKUP_CODE: '备用码无效',
+  INVALID_CODE: '验证码无效',
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: '尝试次数过多，请重新获取验证码。',
+  ACCOUNT_TEMPORARILY_LOCKED: '验证失败次数过多，账户已暂时锁定，请稍后再试。',
+  INVALID_TWO_FACTOR_COOKIE: '两步验证已过期，请重新登录。',
+  ADMIN_ONLY: '只有管理员可以重置两步验证',
+  CANNOT_RESET_OWN_TWO_FACTOR: '请在密码设置中关闭你自己的两步验证',
+
   // CAPTCHA
   VERIFICATION_FAILED: '人机验证失败',
   MISSING_RESPONSE: '请完成人机验证',

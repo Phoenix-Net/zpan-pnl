@@ -60,6 +60,12 @@ function SignIn() {
         )
         return
       }
+      // A password sign-in on an account with two-factor gets no session yet.
+      // The redirect target stays in session storage for the code page.
+      if (result.data && 'twoFactorRedirect' in result.data && result.data.twoFactorRedirect) {
+        navigate({ to: '/two-factor' })
+        return
+      }
       if (redirectTo) {
         clearSignInRedirect(window.sessionStorage)
         window.location.href = redirectTo

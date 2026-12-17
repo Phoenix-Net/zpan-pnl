@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useEntitlement } from '@/hooks/useEntitlement'
 import { getUserQuotaById, listAdminAuditLogs, listUserEntitlements, revokeUserEntitlement } from '@/lib/api'
-import { type AdminUser, adminGetUser } from '@/lib/auth-client'
+import { type AdminUser, adminGetUser, adminResetTwoFactor } from '@/lib/auth-client'
 import { Route } from './$userId'
 
 const routeParams = vi.hoisted(() => ({ userId: 'route-user-1' }))
@@ -103,8 +103,12 @@ vi.mock('@/lib/api', () => ({
   revokeUserEntitlement: vi.fn(),
 }))
 
+const session = vi.hoisted(() => ({ userId: 'admin-1' }))
+
 vi.mock('@/lib/auth-client', () => ({
   adminGetUser: vi.fn(),
+  adminResetTwoFactor: vi.fn(),
+  useSession: () => ({ data: { user: { id: session.userId } } }),
 }))
 
 type UserDetailRoute = typeof Route & {
@@ -139,6 +143,7 @@ function user(overrides: Partial<AdminUser> = {}): AdminUser {
     image: null,
     role: 'member',
     banned: false,
+    twoFactorEnabled: false,
     createdAt: new Date('2026-01-01T00:00:00.000Z').getTime(),
     ...overrides,
   }
@@ -409,5 +414,40 @@ describe('Admin user detail activity', () => {
     })
     await user.click(screen.getByRole('tab', { name: 'Activity' }))
     expect(await screen.findByText(/after-revoke\.pdf/)).toBeTruthy()
+  })
+})
+
+describe('Admin user two-factor reset [spec: two-factor/admin-reset]', () => {
+  it('resets two-factor for a user who has it on, after confirming', async () => {
+    session.userId = 'admin-1'
+    vi.mocked(adminGetUser).mockResolvedValue(user({ twoFactorEnabled: true }))
+    vi.mocked(adminResetTwoFactor).mockResolvedValue()
+    vi.mocked(listAdminAuditLogs).mockResolvedValue(auditPage([]))
+    const userEvents = userEvent.setup()
+    renderUserDetailPage()
+
+    expect(await screen.findByText('settings.twoFactor.statusOn')).toBeTruthy()
+    await userEvents.click(screen.getByRole('button', { name: 'admin.users.twoFactorReset' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('admin.users.twoFactorResetConfirm')).toBeTruthy()
+    await userEvents.click(within(dialog).getByRole('button', { name: 'admin.users.twoFactorReset' }))
+
+    await waitFor(() => expect(adminResetTwoFactor).toHaveBeenCalledWith('route-user-1'))
+  })
+
+  it('offers no reset when two-factor is off or the admin views their own account', async () => {
+    vi.mocked(listAdminAuditLogs).mockResolvedValue(auditPage([]))
+    vi.mocked(adminGetUser).mockResolvedValue(user({ twoFactorEnabled: false }))
+    renderUserDetailPage()
+    expect(await screen.findByText('settings.twoFactor.statusOff')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'admin.users.twoFactorReset' })).toBeNull()
+    cleanup()
+
+    session.userId = 'route-user-1'
+    vi.mocked(adminGetUser).mockResolvedValue(user({ twoFactorEnabled: true }))
+    renderUserDetailPage()
+    expect(await screen.findByText('settings.twoFactor.statusOn')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'admin.users.twoFactorReset' })).toBeNull()
+    session.userId = 'admin-1'
   })
 })
