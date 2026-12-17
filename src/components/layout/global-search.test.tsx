@@ -107,6 +107,22 @@ describe('header search', () => {
     expect(screen.getByRole('dialog')).toBeTruthy()
   })
 
+  it('shows the shortcut as separate keys joined by a plus [spec: header-search/open]', () => {
+    const platform = vi.spyOn(navigator, 'platform', 'get')
+    platform.mockReturnValue('MacIntel')
+    renderBar()
+    let keys = [...screen.getByTestId('global-search-shortcut').querySelectorAll('kbd')].map((k) => k.textContent)
+    expect(keys).toEqual(['⌘', 'K'])
+    expect(screen.getByTestId('global-search-shortcut').textContent).toBe('⌘+K')
+    cleanup()
+
+    platform.mockReturnValue('Win32')
+    renderBar()
+    keys = [...screen.getByTestId('global-search-shortcut').querySelectorAll('kbd')].map((k) => k.textContent)
+    expect(keys).toEqual(['Ctrl', 'K'])
+    platform.mockRestore()
+  })
+
   it('searches files of the active space and shows the folder of each result [spec: header-search/file-results]', async () => {
     renderBar()
     openAndType('design')
