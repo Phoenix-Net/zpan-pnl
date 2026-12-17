@@ -27,6 +27,12 @@ Feature: Auth providers
     When configz is requested
     Then the providerId is used as name and icon
 
+  @auth-providers/live-reload @api
+  Scenario: A provider saved by an admin works without a restart
+    Given a running server
+    When an admin adds, changes or removes a sign-in provider
+    Then the next sign-in with it uses the saved settings
+
   @auth-providers/admin-only @api
   Scenario: Only admins manage providers
     Given a non-admin user
