@@ -175,3 +175,23 @@ describe('BrandingSection style options [spec: branding/style-admin]', () => {
     expect(message.id).toBe('branding-style-depth-error')
   })
 })
+
+describe('BrandingSection powered-by credit [spec: branding/hide-powered-by-admin]', () => {
+  it('saves the hide "Powered by ZPan" switch', async () => {
+    vi.mocked(saveBranding).mockImplementation(async () => {
+      throw new Error('stop')
+    })
+    const user = userEvent.setup()
+    renderSection()
+    fireEvent.click(screen.getByRole('button', { name: 'common.edit' }))
+
+    const toggle = await screen.findByRole('switch', { name: /admin\.settings\.branding\.hidePoweredBy/ })
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    await user.click(toggle)
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+
+    await user.click(screen.getByRole('button', { name: 'admin.settings.branding.save' }))
+    await waitFor(() => expect(saveBranding).toHaveBeenCalled())
+    expect(vi.mocked(saveBranding).mock.calls[0]?.[0].hide_powered_by).toBe(true)
+  })
+})

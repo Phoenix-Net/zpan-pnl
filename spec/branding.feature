@@ -107,6 +107,12 @@ Feature: Branding
     When any page loads
     Then the browser tab title is the site name, or ZPan when the name is blank
 
+  @branding/hide-powered-by-admin @web
+  Scenario: An admin hides the "Powered by ZPan" credit
+    Given an admin editing branding
+    When they turn on hide "Powered by ZPan" and save
+    Then the credit no longer shows on sign-in, public and app pages
+
   @branding/style-applied @web
   Scenario: The site's style levels shape every page
     Given a site with saved style levels

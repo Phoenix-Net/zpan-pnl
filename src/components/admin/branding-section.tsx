@@ -16,7 +16,7 @@ import { Eye, ImageUp, Palette, RotateCcw, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { AdminFormDrawer, AdminFormField, AdminFormLabel } from '@/components/admin/admin-form-drawer'
+import { AdminFormDrawer, AdminFormField, AdminFormLabel, AdminSwitchField } from '@/components/admin/admin-form-drawer'
 import { ThemeColorInput, ThemePreview } from '@/components/admin/branding-theme-preview'
 import { useAuthBrand } from '@/components/auth/auth-brand'
 import { brandingQueryKey, brandingStyleAttributes, useBranding } from '@/components/branding/BrandingProvider'
@@ -313,6 +313,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
   const savedStyle = initial.theme.style
   const savedStyleKey = BRANDING_STYLE_OPTIONS.map((option) => savedStyle[option]).join(' ')
   const [style, setStyle] = useState<BrandingStyle>(initial.theme.style)
+  const [hidePoweredBy, setHidePoweredBy] = useState(initial.hide_powered_by)
   const previewTheme = themeMode === 'custom' ? customTheme : BRANDING_THEME_PRESETS[themePreset]
   const themeSourceValue = themeMode === 'custom' ? 'custom' : themePreset
 
@@ -326,6 +327,10 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
     setStyle(styleFromKey(savedStyleKey))
   }, [savedStyleKey])
 
+  useEffect(() => {
+    setHidePoweredBy(initial.hide_powered_by)
+  }, [initial.hide_powered_by])
+
   function resetDraftFromInitial() {
     clearLogoPreview(initial.logo_url)
     clearFaviconPreview(initial.favicon_url)
@@ -333,6 +338,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
     setThemePreset(initial.theme.preset)
     setCustomTheme(savedCustomValues)
     setStyle(styleFromKey(savedStyleKey))
+    setHidePoweredBy(initial.hide_powered_by)
   }
 
   function closeBrandingDrawer() {
@@ -350,6 +356,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
         theme_preset: themePreset,
         theme_custom: customTheme,
         theme_style: style,
+        hide_powered_by: hidePoweredBy,
       }),
     onSuccess: (saved) => {
       clearLogoPreview(saved.logo_url)
@@ -358,6 +365,7 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
       setThemePreset(saved.theme.preset)
       setCustomTheme(saved.theme.custom ?? BRANDING_THEME_PRESETS[saved.theme.preset])
       setStyle(saved.theme.style)
+      setHidePoweredBy(saved.hide_powered_by)
       queryClient.invalidateQueries({ queryKey: brandingQueryKey })
       setDrawerOpen(false)
       toast.success(t('admin.settings.branding.saved'))
@@ -492,6 +500,14 @@ function BrandingForm({ initial, disabled }: { initial: BrandingConfig; disabled
               onReset={() => resetMutation.mutate('favicon')}
             />
           </div>
+          <AdminSwitchField
+            id="hide-powered-by"
+            label={t('admin.settings.branding.hidePoweredBy')}
+            description={t('admin.settings.branding.hidePoweredByHint')}
+            disabled={disabled}
+            checked={hidePoweredBy}
+            onCheckedChange={setHidePoweredBy}
+          />
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <AdminFormField
               id="theme-mode"
