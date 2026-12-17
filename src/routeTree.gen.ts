@@ -19,6 +19,7 @@ import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-p
 import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-password'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
+import { Route as authTwoFactorRouteImport } from './routes/(auth)/two-factor'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
@@ -118,6 +119,11 @@ const authSignInRoute = authSignInRouteImport.update({
 const authSignUpRoute = authSignUpRouteImport.update({
   id: '/sign-up',
   path: '/sign-up',
+  getParentRoute: () => authRouteRoute,
+} as any)
+const authTwoFactorRoute = authTwoFactorRouteImport.update({
+  id: '/two-factor',
+  path: '/two-factor',
   getParentRoute: () => authRouteRoute,
 } as any)
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
@@ -430,6 +436,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
+  '/two-factor': typeof authTwoFactorRoute
   '/storage': typeof AuthenticatedStorageRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/s/$token': typeof STokenRoute
@@ -489,6 +496,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
+  '/two-factor': typeof authTwoFactorRoute
   '/storage': typeof AuthenticatedStorageRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/s/$token': typeof STokenRoute
@@ -553,6 +561,7 @@ export interface FileRoutesById {
   '/(auth)/reset-password': typeof authResetPasswordRoute
   '/(auth)/sign-in': typeof authSignInRoute
   '/(auth)/sign-up': typeof authSignUpRoute
+  '/(auth)/two-factor': typeof authTwoFactorRoute
   '/_authenticated/storage': typeof AuthenticatedStorageRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/s/$token': typeof STokenRoute
@@ -618,6 +627,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/two-factor'
     | '/storage'
     | '/oauth/consent'
     | '/s/$token'
@@ -677,6 +687,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
+    | '/two-factor'
     | '/storage'
     | '/oauth/consent'
     | '/s/$token'
@@ -740,6 +751,7 @@ export interface FileRouteTypes {
     | '/(auth)/reset-password'
     | '/(auth)/sign-in'
     | '/(auth)/sign-up'
+    | '/(auth)/two-factor'
     | '/_authenticated/storage'
     | '/oauth/consent'
     | '/s/$token'
@@ -872,6 +884,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-up'
       fullPath: '/sign-up'
       preLoaderRoute: typeof authSignUpRouteImport
+      parentRoute: typeof authRouteRoute
+    }
+    '/(auth)/two-factor': {
+      id: '/(auth)/two-factor'
+      path: '/two-factor'
+      fullPath: '/two-factor'
+      preLoaderRoute: typeof authTwoFactorRouteImport
       parentRoute: typeof authRouteRoute
     }
     '/_authenticated/': {
@@ -1246,6 +1265,7 @@ interface authRouteRouteChildren {
   authResetPasswordRoute: typeof authResetPasswordRoute
   authSignInRoute: typeof authSignInRoute
   authSignUpRoute: typeof authSignUpRoute
+  authTwoFactorRoute: typeof authTwoFactorRoute
 }
 
 const authRouteRouteChildren: authRouteRouteChildren = {
@@ -1253,6 +1273,7 @@ const authRouteRouteChildren: authRouteRouteChildren = {
   authResetPasswordRoute: authResetPasswordRoute,
   authSignInRoute: authSignInRoute,
   authSignUpRoute: authSignUpRoute,
+  authTwoFactorRoute: authTwoFactorRoute,
 }
 
 const authRouteRouteWithChildren = authRouteRoute._addFileChildren(

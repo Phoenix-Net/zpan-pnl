@@ -4,6 +4,7 @@ import {
   deviceAuthorizationClient,
   lastLoginMethodClient,
   organizationClient,
+  twoFactorClient,
   usernameClient,
 } from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/react'
@@ -25,6 +26,8 @@ export const authClient = createAuthClient({
     apiKeyClient(),
     deviceAuthorizationClient(),
     lastLoginMethodClient(),
+    // No redirect option: the sign-in page sends a challenged sign-in to /two-factor itself.
+    twoFactorClient(),
   ],
 })
 
@@ -112,6 +115,7 @@ export type AdminUser = {
   image: string | null
   role: string | null
   banned: boolean
+  twoFactorEnabled: boolean
   createdAt: number
 }
 
@@ -125,6 +129,7 @@ function toAdminUser(u: {
   image?: string | null
   role?: string | null
   banned?: boolean | null
+  twoFactorEnabled?: boolean | null
   username?: string | null
   createdAt: Date | string | number
 }): AdminUser {
@@ -136,6 +141,7 @@ function toAdminUser(u: {
     image: u.image ?? null,
     role: u.role ?? null,
     banned: Boolean(u.banned),
+    twoFactorEnabled: Boolean(u.twoFactorEnabled),
     createdAt: new Date(u.createdAt).getTime(),
   }
 }
@@ -145,6 +151,13 @@ export async function adminGetUser(userId: string): Promise<AdminUser> {
   // in its OpenAPI annotation is inaccurate; the runtime body is the bare user).
   const data = unwrapAuthFetch(await authClient.admin.getUser({ query: { id: userId } }))
   return toAdminUser(data)
+}
+
+// Clears another user's two-factor setup (lost authenticator and backup codes).
+export async function adminResetTwoFactor(userId: string): Promise<void> {
+  unwrapAuthFetch(
+    await authClient.$fetch<{ success: boolean }>('/admin/reset-two-factor', { method: 'POST', body: { userId } }),
+  )
 }
 
 export async function adminRemoveUser(userId: string): Promise<void> {

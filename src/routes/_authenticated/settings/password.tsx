@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import { TwoFactorSettings } from '@/components/auth/two-factor-settings'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -100,8 +101,9 @@ export function ChangePasswordForm() {
 
 function PasswordPage() {
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-2xl space-y-4">
       <ChangePasswordForm />
+      <TwoFactorSettings />
     </div>
   )
 }

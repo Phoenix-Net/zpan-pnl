@@ -16,6 +16,7 @@ export const user = sqliteTable(
     banExpires: integer('ban_expires', { mode: 'timestamp_ms' }),
     username: text('username').unique(),
     displayUsername: text('display_username'),
+    twoFactorEnabled: integer('two_factor_enabled', { mode: 'boolean' }).default(false),
     lastActiveAt: integer('last_active_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
@@ -100,6 +101,24 @@ export const verification = sqliteTable(
       .notNull(),
   },
   (table) => [index('verification_identifier_idx').on(table.identifier)],
+)
+
+// Better Auth two-factor plugin: one row per user who started or finished TOTP
+// setup. `secret` and `backupCodes` are stored encrypted by the plugin.
+export const twoFactor = sqliteTable(
+  'twoFactor',
+  {
+    id: text('id').primaryKey(),
+    secret: text('secret').notNull(),
+    backupCodes: text('backup_codes').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    verified: integer('verified', { mode: 'boolean' }).default(true),
+    failedVerificationCount: integer('failed_verification_count').default(0),
+    lockedUntil: integer('locked_until', { mode: 'timestamp_ms' }),
+  },
+  (table) => [index('twoFactor_secret_idx').on(table.secret), index('twoFactor_user_id_idx').on(table.userId)],
 )
 
 export const jwks = sqliteTable('jwks', {

@@ -40,7 +40,7 @@ import {
   listUserEntitlements,
   revokeUserEntitlement,
 } from '@/lib/api'
-import { adminGetUser } from '@/lib/auth-client'
+import { adminGetUser, adminResetTwoFactor, useSession } from '@/lib/auth-client'
 import { formatDate, formatSize, formatStorageUsage, getInitials } from '@/lib/format'
 
 export const Route = createFileRoute('/_authenticated/admin/users/$userId')({
@@ -68,6 +68,21 @@ export function AdminUserDetailPage() {
   const quotaQuery = useQuery({
     queryKey: ['admin', 'user-quotas', userId],
     queryFn: () => getUserQuotaById(userId),
+  })
+
+  const { data: session } = useSession()
+  const [resetTwoFactorOpen, setResetTwoFactorOpen] = useState(false)
+  const resetTwoFactorMutation = useMutation({
+    mutationFn: () => adminResetTwoFactor(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users', userId] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users', userId, 'activity'] })
+      toast.success(t('admin.users.twoFactorResetDone'))
+      setResetTwoFactorOpen(false)
+    },
+    onError: (err) => {
+      toast.error(err.message)
+    },
   })
 
   const revokeMutation = useMutation({
@@ -203,6 +218,19 @@ export function AdminUserDetailPage() {
               <Metric label={t('admin.users.activeEntitlements')} value={String(activeItems.length)} />
             </div>
           </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground">{t('admin.users.twoFactor')}</span>
+              <Badge variant={user.twoFactorEnabled ? 'default' : 'secondary'}>
+                {user.twoFactorEnabled ? t('settings.twoFactor.statusOn') : t('settings.twoFactor.statusOff')}
+              </Badge>
+            </div>
+            {user.twoFactorEnabled && session?.user.id !== user.id && (
+              <Button variant="outline" size="sm" onClick={() => setResetTwoFactorOpen(true)}>
+                {t('admin.users.twoFactorReset')}
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 
@@ -336,6 +364,31 @@ export function AdminUserDetailPage() {
         target={{ kind: 'user', id: user.id, name: displayName }}
         entitlement={editTarget}
       />
+
+      <Dialog open={resetTwoFactorOpen} onOpenChange={setResetTwoFactorOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('admin.users.twoFactorResetTitle')}</DialogTitle>
+            <DialogDescription>{t('admin.users.twoFactorResetConfirm', { name: displayName })}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setResetTwoFactorOpen(false)}
+              disabled={resetTwoFactorMutation.isPending}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => resetTwoFactorMutation.mutate()}
+              disabled={resetTwoFactorMutation.isPending}
+            >
+              {resetTwoFactorMutation.isPending ? t('common.loading') : t('admin.users.twoFactorReset')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!revokeTarget} onOpenChange={(open) => !open && setRevokeTarget(null)}>
         <DialogContent>
