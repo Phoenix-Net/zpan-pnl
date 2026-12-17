@@ -264,6 +264,33 @@ describe('Auth Providers — admin upsert (PUT)', () => {
     expect((body.clientSecret as string).endsWith('alue')).toBe(true)
   })
 
+  it('keeps the stored secret when an edit sends back its mask [spec: auth-providers/keep-masked-secret]', async () => {
+    const { app, db } = await createTestApp()
+    const admin = await adminHeaders(app)
+    const storedSecret = async () => {
+      const { systemOptions } = await import('../../db/schema.js')
+      const { eq } = await import('drizzle-orm')
+      const [row] = await db.select().from(systemOptions).where(eq(systemOptions.key, 'oauth_provider_pocket'))
+      return (JSON.parse(row.value) as { clientSecret: string }).clientSecret
+    }
+
+    const created = (await (await putProvider(app, admin, 'pocket', oidcConfig)).json()) as { clientSecret: string }
+    expect(created.clientSecret).toBe('*************alue')
+
+    // The drawer re-saves what it was shown: the masked secret.
+    const edited = await putProvider(app, admin, 'pocket', {
+      ...oidcConfig,
+      clientSecret: created.clientSecret,
+      displayName: 'Pocket ID',
+    })
+    expect(edited.status).toBe(200)
+    expect(await storedSecret()).toBe('oidc-secret-value')
+
+    // A newly typed secret still replaces it.
+    await putProvider(app, admin, 'pocket', { ...oidcConfig, clientSecret: 'rotated-secret' })
+    expect(await storedSecret()).toBe('rotated-secret')
+  })
+
   it('updates an existing provider on second PUT [spec: auth-providers/update]', async () => {
     const { app } = await createTestApp()
     const admin = await adminHeaders(app)
