@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthBrand } from '@/components/auth/auth-brand'
 import { AuthCard, AuthDivider, AuthEmailToggle, AuthFormError } from '@/components/auth/auth-layout'
+import { LastUsedBadge } from '@/components/auth/last-used-badge'
 import { ProviderCaptcha } from '@/components/captcha/provider-captcha'
 import { OAuthButtons, useOAuthProviders } from '@/components/oauth-buttons'
 import { Button } from '@/components/ui/button'
@@ -140,11 +141,7 @@ function SignIn() {
           <AuthFormError message={error} />
           <Button type="submit" className="relative w-full" disabled={loading || (captcha?.enabled && !captchaToken)}>
             {loading ? t('auth.signingIn') : t('auth.signIn')}
-            {usedCredentialsLast && (
-              <span className="absolute right-3 text-xs font-normal text-primary-foreground/70">
-                {t('auth.lastUsed')}
-              </span>
-            )}
+            {usedCredentialsLast && <LastUsedBadge />}
           </Button>
         </form>
       )}

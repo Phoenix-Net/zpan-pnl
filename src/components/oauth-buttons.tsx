@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LastUsedBadge } from '@/components/auth/last-used-badge'
 import { OAuthProviderIcon } from '@/components/oauth-provider-icon'
 import { Button } from '@/components/ui/button'
 import { useSiteConfig } from '@/hooks/use-site-config'
@@ -52,9 +53,7 @@ export function OAuthButtons({
         >
           <OAuthProviderIcon icon={provider.icon} name={provider.name} />
           {t('auth.continueWith', { provider: provider.name })}
-          {lastLoginMethod === provider.id && (
-            <span className="absolute right-3 text-xs font-normal text-muted-foreground">{t('auth.lastUsed')}</span>
-          )}
+          {lastLoginMethod === provider.id && <LastUsedBadge />}
         </Button>
       ))}
     </div>
