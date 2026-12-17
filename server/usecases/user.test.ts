@@ -254,7 +254,7 @@ describe('avatar (self)', () => {
 describe('public profile', () => {
   const samplePublicUser: PublicUser = { username: 'bob', name: 'Bob', image: null }
   const withUser = (user: PublicUser | null) => ({
-    profiles: { getUserByUsername: async () => user, setAvatar: async () => {} } as ProfileRepo,
+    profiles: { getUserByUsername: async () => user, setAvatar: async () => {} } as unknown as ProfileRepo,
   })
 
   it('returns the public user', async () => {
@@ -267,7 +267,10 @@ describe('public profile', () => {
 
   it('queries by the given username', async () => {
     const getUserByUsername = vi.fn(async () => samplePublicUser)
-    await getPublicProfile({ profiles: { getUserByUsername, setAvatar: async () => {} } as ProfileRepo }, 'alice')
+    await getPublicProfile(
+      { profiles: { getUserByUsername, setAvatar: async () => {} } as unknown as ProfileRepo },
+      'alice',
+    )
     expect(getUserByUsername).toHaveBeenCalledWith('alice')
   })
 })
