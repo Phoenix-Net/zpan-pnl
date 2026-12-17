@@ -13,14 +13,23 @@ vi.mock('react-i18next', () => ({
 vi.mock('@vidstack/react', () => ({
   MediaPlayer: ({ children, title }: { children: ReactNode; title: string }) => (
     <div data-testid="media-player" data-title={title}>
+      {/* biome-ignore lint/a11y/useMediaCaption: a stand-in for Vidstack's audio element */}
+      <audio>
+        <source data-testid="media-source" />
+      </audio>
       {children}
     </div>
   ),
   MediaProvider: () => <div data-testid="media-provider" />,
 }))
 
+const audioLayoutProps = vi.hoisted(() => ({ current: null as null | Record<string, unknown> }))
+
 vi.mock('@vidstack/react/player/layouts/default', () => ({
-  DefaultAudioLayout: () => <div data-testid="audio-layout" />,
+  DefaultAudioLayout: (props: Record<string, unknown>) => {
+    audioLayoutProps.current = props
+    return <div data-testid="audio-layout" />
+  },
   defaultLayoutIcons: {},
 }))
 
@@ -100,6 +109,36 @@ describe('MusicPlayerButton', () => {
 
     expect(popover.dataset.forceMount).toBe('true')
     expect(popover.className).toContain('data-[state=closed]:hidden')
+  })
+
+  it('fits its controls and settings menu inside a panel sized to the window', () => {
+    const view = renderButton([makeTrack()])
+    fireEvent.click(view.getByText('add track-1'))
+
+    // Wider than before, but never wider than the window.
+    expect(view.getByTestId('music-popover').className).toContain('w-[min(26rem,calc(100vw-1rem))]')
+    expect(view.getByTestId('music-popover').className).not.toContain('overflow-hidden')
+    // The header names the track, so the control bar drops its own title for room.
+    expect(audioLayoutProps.current?.slots).toEqual({ title: null, chapterTitle: null })
+    // Menus open in a container inside the panel that lays them out in flow.
+    const container = document.querySelector(String(audioLayoutProps.current?.menuContainer))
+    expect(container?.classList.contains('zpan-music-menus')).toBe(true)
+  })
+
+  it('says when the browser cannot play a track and offers it as a download', () => {
+    const view = renderButton([makeTrack({ name: 'demo.m4a', downloadUrl: 'https://example.com/demo.m4a' })])
+    fireEvent.click(view.getByText('add track-1'))
+    expect(view.queryByRole('alert')).toBeNull()
+
+    // The browser rejects the source: the error fires on <source> and does not bubble.
+    fireEvent.error(view.getByTestId('media-source'))
+
+    const alert = view.getByRole('alert')
+    expect(alert.textContent).toContain('music.cantPlay')
+    const link = view.getByRole('link', { name: /music\.download/ })
+    expect(link.getAttribute('href')).toBe('https://example.com/demo.m4a')
+    expect(link.getAttribute('download')).toBe('demo.m4a')
+    expect(view.queryByTestId('media-player')).toBeNull()
   })
 
   it('adds a file-browser play request to the local playlist', () => {
