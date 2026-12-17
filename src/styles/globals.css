@@ -274,6 +274,19 @@
   );
 }
 
+/* Music player: its settings menu opens inside the panel, under the controls,
+   instead of floating over the panel's edge, where it was cut off. Vidstack
+   places it with inline top/left, which static positioning sets aside. */
+.zpan-music-menus .vds-menu-items[data-root] {
+  position: static !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-height: 16rem !important;
+  margin-top: 0.5rem;
+  transform: none !important;
+  box-sizing: border-box;
+}
+
 /* Wordmark: the site's name in the signed-out titles. Both ends of the gradient
    are the primary colour pulled towards the text colour, which keeps every preset
    at 4.5:1 or more on the card in both themes, even where the primary alone is

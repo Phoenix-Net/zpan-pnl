@@ -96,7 +96,13 @@ export function MusicPlayerButton() {
           {currentTrack && <span className="absolute right-1.5 bottom-1.5 size-1.5 rounded-full bg-primary" />}
         </Button>
       </PopoverTrigger>
-      <PopoverContent forceMount align="end" className="w-80 overflow-hidden p-0 data-[state=closed]:hidden">
+      <PopoverContent
+        forceMount
+        align="end"
+        collisionPadding={8}
+        data-testid="music-player-panel"
+        className="w-[min(26rem,calc(100vw-1rem))] p-0 data-[state=closed]:hidden"
+      >
         <div className="border-b px-3 py-2">
           <p className="text-sm font-semibold">{t('music.player')}</p>
         </div>
@@ -127,9 +133,15 @@ export function MusicPlayerButton() {
                 className="w-full [--audio-bg:transparent] [--audio-border:0] [--audio-border-radius:0] [--audio-filter:none]"
               >
                 <MediaProvider />
-                <DefaultAudioLayout icons={defaultLayoutIcons} menuContainer={`#${menuContainerId}`} noModal />
+                <DefaultAudioLayout
+                  icons={defaultLayoutIcons}
+                  menuContainer={`#${menuContainerId}`}
+                  noModal
+                  // The panel's header already names the track; the bar keeps its room for the controls.
+                  slots={{ title: null, chapterTitle: null }}
+                />
               </MediaPlayer>
-              <div id={menuContainerId} />
+              <div id={menuContainerId} className="zpan-music-menus" />
             </div>
           ) : (
             <div className="rounded-md border border-dashed bg-background px-3 py-5 text-center text-sm text-muted-foreground">
