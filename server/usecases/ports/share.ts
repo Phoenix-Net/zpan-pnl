@@ -20,6 +20,7 @@ export interface ShareRecord {
   downloads: number
   status: string
   private: boolean
+  uploadAccess: string
   createdAt: Date
 }
 
@@ -44,6 +45,7 @@ export interface ShareListItem {
   downloads: number
   status: string
   private: boolean
+  uploadAccess: string
   createdAt: Date
   matter: { name: string; type: string; dirtype: number }
   recipientCount: number
@@ -66,7 +68,15 @@ export type ShareResolution =
 // Thrown by createShare on invalid share-shape combinations. Carries a stable
 // code the http layer maps to a 400/404.
 export class CreateShareError extends Error {
-  constructor(public code: 'MATTER_NOT_FOUND' | 'DIRECT_NO_FOLDER' | 'DIRECT_NO_PASSWORD' | 'DIRECT_NO_RECIPIENTS') {
+  constructor(
+    public code:
+      | 'MATTER_NOT_FOUND'
+      | 'DIRECT_NO_FOLDER'
+      | 'DIRECT_NO_PASSWORD'
+      | 'DIRECT_NO_RECIPIENTS'
+      | 'DIRECT_NO_UPLOAD'
+      | 'UPLOAD_NEEDS_FOLDER',
+  ) {
     super(code)
   }
 }

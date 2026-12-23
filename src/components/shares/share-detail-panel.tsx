@@ -66,6 +66,15 @@ export function ShareDetailPanel({ share, onClose }: ShareDetailPanelProps) {
               )}
             </div>
 
+            {share.uploadAccess !== 'none' && (
+              <div>
+                <p className="text-sm font-medium text-muted-foreground mb-1">{t('share.uploads')}</p>
+                <p className="text-sm">
+                  {t(share.uploadAccess === 'anyone' ? 'share.uploadsAnyone' : 'share.uploadsSignedIn')}
+                </p>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-sm font-medium text-muted-foreground mb-1">{t('shares.colViews')}</p>

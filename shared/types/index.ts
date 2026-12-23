@@ -466,19 +466,19 @@ export interface ObjectUploadWorkflow {
     etagHeader: 'ETag'
   }
   complete: {
-    operationId: 'completeObjectUpload'
+    operationId: 'completeObjectUpload' | 'completeShareUpload'
     method: 'POST'
     path: string
     partsBodyField: 'parts'
   }
   rePresign: {
-    operationId: 'presignObjectUploadParts'
+    operationId: 'presignObjectUploadParts' | 'presignShareUploadParts'
     method: 'POST'
     path: string
     partNumbersBodyField: 'partNumbers'
   }
   abort: {
-    operationId: 'abortObjectUpload'
+    operationId: 'abortObjectUpload' | 'abortShareUpload'
     method: 'DELETE'
     path: string
   }
@@ -534,7 +534,7 @@ export interface BackgroundJob {
   finishedAt: string | null
 }
 
-import type { ShareKind as _ShareKind } from '../schemas/share'
+import type { ShareKind as _ShareKind, ShareUploadAccess } from '../schemas/share'
 
 export type { ShareKind } from '../schemas/share'
 export type {
@@ -560,6 +560,7 @@ export interface Share {
   downloads: number
   status: 'active' | 'revoked'
   private: boolean
+  uploadAccess: ShareUploadAccess
   createdAt: string
 }
 
@@ -600,6 +601,9 @@ export interface ShareView {
   downloads: number
   views: number
   rootRef: string
+  uploadAccess: ShareUploadAccess
+  // Whether this viewer may upload into the shared folder now.
+  canUpload: boolean
 
   id?: string
   matterId?: string
@@ -638,7 +642,16 @@ export interface Announcement {
   updatedAt: string
 }
 
-export type AuditActorType = 'user' | 'api_key' | 'oauth' | 'agent' | 'anonymous' | 'system' | 'device' | 'task-upload'
+export type AuditActorType =
+  | 'user'
+  | 'api_key'
+  | 'oauth'
+  | 'agent'
+  | 'anonymous'
+  | 'system'
+  | 'device'
+  | 'task-upload'
+  | 'guest'
 
 export interface AuditEvent {
   id: string

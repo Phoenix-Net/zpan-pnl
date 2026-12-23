@@ -1,0 +1,1 @@
+ALTER TABLE `shares` ADD `upload_access` text DEFAULT 'none' NOT NULL;

@@ -25,6 +25,7 @@ const (
 	ActorAttributionTypeAnonymous  ActorAttributionType = "anonymous"
 	ActorAttributionTypeApiKey     ActorAttributionType = "api_key"
 	ActorAttributionTypeDevice     ActorAttributionType = "device"
+	ActorAttributionTypeGuest      ActorAttributionType = "guest"
 	ActorAttributionTypeOauth      ActorAttributionType = "oauth"
 	ActorAttributionTypeSystem     ActorAttributionType = "system"
 	ActorAttributionTypeTaskUpload ActorAttributionType = "task-upload"
@@ -41,6 +42,8 @@ func (e ActorAttributionType) Valid() bool {
 	case ActorAttributionTypeApiKey:
 		return true
 	case ActorAttributionTypeDevice:
+		return true
+	case ActorAttributionTypeGuest:
 		return true
 	case ActorAttributionTypeOauth:
 		return true
@@ -61,6 +64,7 @@ const (
 	ActorIdentityTypeAnonymous  ActorIdentityType = "anonymous"
 	ActorIdentityTypeApiKey     ActorIdentityType = "api_key"
 	ActorIdentityTypeDevice     ActorIdentityType = "device"
+	ActorIdentityTypeGuest      ActorIdentityType = "guest"
 	ActorIdentityTypeOauth      ActorIdentityType = "oauth"
 	ActorIdentityTypeSystem     ActorIdentityType = "system"
 	ActorIdentityTypeTaskUpload ActorIdentityType = "task-upload"
@@ -77,6 +81,8 @@ func (e ActorIdentityType) Valid() bool {
 	case ActorIdentityTypeApiKey:
 		return true
 	case ActorIdentityTypeDevice:
+		return true
+	case ActorIdentityTypeGuest:
 		return true
 	case ActorIdentityTypeOauth:
 		return true
@@ -97,6 +103,7 @@ const (
 	ActorProfileTypeAnonymous  ActorProfileType = "anonymous"
 	ActorProfileTypeApiKey     ActorProfileType = "api_key"
 	ActorProfileTypeDevice     ActorProfileType = "device"
+	ActorProfileTypeGuest      ActorProfileType = "guest"
 	ActorProfileTypeOauth      ActorProfileType = "oauth"
 	ActorProfileTypeSystem     ActorProfileType = "system"
 	ActorProfileTypeTaskUpload ActorProfileType = "task-upload"
@@ -113,6 +120,8 @@ func (e ActorProfileType) Valid() bool {
 	case ActorProfileTypeApiKey:
 		return true
 	case ActorProfileTypeDevice:
+		return true
+	case ActorProfileTypeGuest:
 		return true
 	case ActorProfileTypeOauth:
 		return true
@@ -1231,6 +1240,7 @@ const (
 	AuditEventActorTypeAnonymous  AuditEventActorType = "anonymous"
 	AuditEventActorTypeApiKey     AuditEventActorType = "api_key"
 	AuditEventActorTypeDevice     AuditEventActorType = "device"
+	AuditEventActorTypeGuest      AuditEventActorType = "guest"
 	AuditEventActorTypeOauth      AuditEventActorType = "oauth"
 	AuditEventActorTypeSystem     AuditEventActorType = "system"
 	AuditEventActorTypeTaskUpload AuditEventActorType = "task-upload"
@@ -1247,6 +1257,8 @@ func (e AuditEventActorType) Valid() bool {
 	case AuditEventActorTypeApiKey:
 		return true
 	case AuditEventActorTypeDevice:
+		return true
+	case AuditEventActorTypeGuest:
 		return true
 	case AuditEventActorTypeOauth:
 		return true
@@ -1612,6 +1624,27 @@ const (
 func (e CloudflareSaasImageDomainSettingsProvider) Valid() bool {
 	switch e {
 	case CloudflareSaas:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreatedShareUploadAccess.
+const (
+	CreatedShareUploadAccessAnyone   CreatedShareUploadAccess = "anyone"
+	CreatedShareUploadAccessNone     CreatedShareUploadAccess = "none"
+	CreatedShareUploadAccessSignedIn CreatedShareUploadAccess = "signed_in"
+)
+
+// Valid indicates whether the value is a known member of the CreatedShareUploadAccess enum.
+func (e CreatedShareUploadAccess) Valid() bool {
+	switch e {
+	case CreatedShareUploadAccessAnyone:
+		return true
+	case CreatedShareUploadAccessNone:
+		return true
+	case CreatedShareUploadAccessSignedIn:
 		return true
 	default:
 		return false
@@ -2365,6 +2398,300 @@ const (
 func (e PublicCaptcha1Enabled) Valid() bool {
 	switch e {
 	case PublicCaptcha1EnabledTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareListItemUploadAccess.
+const (
+	ShareListItemUploadAccessAnyone   ShareListItemUploadAccess = "anyone"
+	ShareListItemUploadAccessNone     ShareListItemUploadAccess = "none"
+	ShareListItemUploadAccessSignedIn ShareListItemUploadAccess = "signed_in"
+)
+
+// Valid indicates whether the value is a known member of the ShareListItemUploadAccess enum.
+func (e ShareListItemUploadAccess) Valid() bool {
+	switch e {
+	case ShareListItemUploadAccessAnyone:
+		return true
+	case ShareListItemUploadAccessNone:
+		return true
+	case ShareListItemUploadAccessSignedIn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadMode.
+const (
+	ShareUploadCreatedUploadModeMultipart ShareUploadCreatedUploadMode = "multipart"
+	ShareUploadCreatedUploadModeSingle    ShareUploadCreatedUploadMode = "single"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadMode enum.
+func (e ShareUploadCreatedUploadMode) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadModeMultipart:
+		return true
+	case ShareUploadCreatedUploadModeSingle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowAbortMethod.
+const (
+	ShareUploadCreatedUploadWorkflowAbortMethodDELETE ShareUploadCreatedUploadWorkflowAbortMethod = "DELETE"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowAbortMethod enum.
+func (e ShareUploadCreatedUploadWorkflowAbortMethod) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowAbortMethodDELETE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowAbortOperationId.
+const (
+	ShareUploadCreatedUploadWorkflowAbortOperationIdAbortObjectUpload ShareUploadCreatedUploadWorkflowAbortOperationId = "abortObjectUpload"
+	ShareUploadCreatedUploadWorkflowAbortOperationIdAbortShareUpload  ShareUploadCreatedUploadWorkflowAbortOperationId = "abortShareUpload"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowAbortOperationId enum.
+func (e ShareUploadCreatedUploadWorkflowAbortOperationId) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowAbortOperationIdAbortObjectUpload:
+		return true
+	case ShareUploadCreatedUploadWorkflowAbortOperationIdAbortShareUpload:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowCompleteMethod.
+const (
+	ShareUploadCreatedUploadWorkflowCompleteMethodPOST ShareUploadCreatedUploadWorkflowCompleteMethod = "POST"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowCompleteMethod enum.
+func (e ShareUploadCreatedUploadWorkflowCompleteMethod) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowCompleteMethodPOST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowCompleteOperationId.
+const (
+	ShareUploadCreatedUploadWorkflowCompleteOperationIdCompleteObjectUpload ShareUploadCreatedUploadWorkflowCompleteOperationId = "completeObjectUpload"
+	ShareUploadCreatedUploadWorkflowCompleteOperationIdCompleteShareUpload  ShareUploadCreatedUploadWorkflowCompleteOperationId = "completeShareUpload"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowCompleteOperationId enum.
+func (e ShareUploadCreatedUploadWorkflowCompleteOperationId) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowCompleteOperationIdCompleteObjectUpload:
+		return true
+	case ShareUploadCreatedUploadWorkflowCompleteOperationIdCompleteShareUpload:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowCompletePartsBodyField.
+const (
+	ShareUploadCreatedUploadWorkflowCompletePartsBodyFieldParts ShareUploadCreatedUploadWorkflowCompletePartsBodyField = "parts"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowCompletePartsBodyField enum.
+func (e ShareUploadCreatedUploadWorkflowCompletePartsBodyField) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowCompletePartsBodyFieldParts:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowRePresignMethod.
+const (
+	ShareUploadCreatedUploadWorkflowRePresignMethodPOST ShareUploadCreatedUploadWorkflowRePresignMethod = "POST"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowRePresignMethod enum.
+func (e ShareUploadCreatedUploadWorkflowRePresignMethod) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowRePresignMethodPOST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowRePresignOperationId.
+const (
+	ShareUploadCreatedUploadWorkflowRePresignOperationIdPresignObjectUploadParts ShareUploadCreatedUploadWorkflowRePresignOperationId = "presignObjectUploadParts"
+	ShareUploadCreatedUploadWorkflowRePresignOperationIdPresignShareUploadParts  ShareUploadCreatedUploadWorkflowRePresignOperationId = "presignShareUploadParts"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowRePresignOperationId enum.
+func (e ShareUploadCreatedUploadWorkflowRePresignOperationId) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowRePresignOperationIdPresignObjectUploadParts:
+		return true
+	case ShareUploadCreatedUploadWorkflowRePresignOperationIdPresignShareUploadParts:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowRePresignPartNumbersBodyField.
+const (
+	ShareUploadCreatedUploadWorkflowRePresignPartNumbersBodyFieldPartNumbers ShareUploadCreatedUploadWorkflowRePresignPartNumbersBodyField = "partNumbers"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowRePresignPartNumbersBodyField enum.
+func (e ShareUploadCreatedUploadWorkflowRePresignPartNumbersBodyField) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowRePresignPartNumbersBodyFieldPartNumbers:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowUploadContentLengthField.
+const (
+	ShareUploadCreatedUploadWorkflowUploadContentLengthFieldPartsLength ShareUploadCreatedUploadWorkflowUploadContentLengthField = "parts[].length"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowUploadContentLengthField enum.
+func (e ShareUploadCreatedUploadWorkflowUploadContentLengthField) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowUploadContentLengthFieldPartsLength:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowUploadEtagHeader.
+const (
+	ShareUploadCreatedUploadWorkflowUploadEtagHeaderETag ShareUploadCreatedUploadWorkflowUploadEtagHeader = "ETag"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowUploadEtagHeader enum.
+func (e ShareUploadCreatedUploadWorkflowUploadEtagHeader) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowUploadEtagHeaderETag:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowUploadFileOffsetField.
+const (
+	ShareUploadCreatedUploadWorkflowUploadFileOffsetFieldPartsOffset ShareUploadCreatedUploadWorkflowUploadFileOffsetField = "parts[].offset"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowUploadFileOffsetField enum.
+func (e ShareUploadCreatedUploadWorkflowUploadFileOffsetField) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowUploadFileOffsetFieldPartsOffset:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowUploadHeadersField.
+const (
+	ShareUploadCreatedUploadWorkflowUploadHeadersFieldPartsHeaders ShareUploadCreatedUploadWorkflowUploadHeadersField = "parts[].headers"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowUploadHeadersField enum.
+func (e ShareUploadCreatedUploadWorkflowUploadHeadersField) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowUploadHeadersFieldPartsHeaders:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowUploadMethod.
+const (
+	ShareUploadCreatedUploadWorkflowUploadMethodPUT ShareUploadCreatedUploadWorkflowUploadMethod = "PUT"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowUploadMethod enum.
+func (e ShareUploadCreatedUploadWorkflowUploadMethod) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowUploadMethodPUT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowUploadUrlField.
+const (
+	ShareUploadCreatedUploadWorkflowUploadUrlFieldPartsUrl ShareUploadCreatedUploadWorkflowUploadUrlField = "parts[].url"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowUploadUrlField enum.
+func (e ShareUploadCreatedUploadWorkflowUploadUrlField) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowUploadUrlFieldPartsUrl:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareUploadCreatedUploadWorkflowVersion.
+const (
+	ShareUploadCreatedUploadWorkflowVersionN1 ShareUploadCreatedUploadWorkflowVersion = "1"
+)
+
+// Valid indicates whether the value is a known member of the ShareUploadCreatedUploadWorkflowVersion enum.
+func (e ShareUploadCreatedUploadWorkflowVersion) Valid() bool {
+	switch e {
+	case ShareUploadCreatedUploadWorkflowVersionN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ShareViewUploadAccess.
+const (
+	ShareViewUploadAccessAnyone   ShareViewUploadAccess = "anyone"
+	ShareViewUploadAccessNone     ShareViewUploadAccess = "none"
+	ShareViewUploadAccessSignedIn ShareViewUploadAccess = "signed_in"
+)
+
+// Valid indicates whether the value is a known member of the ShareViewUploadAccess enum.
+func (e ShareViewUploadAccess) Valid() bool {
+	switch e {
+	case ShareViewUploadAccessAnyone:
+		return true
+	case ShareViewUploadAccessNone:
+		return true
+	case ShareViewUploadAccessSignedIn:
 		return true
 	default:
 		return false
@@ -3930,13 +4257,13 @@ func (e CreateObject201JSONResponseBodyUploadMode) Valid() bool {
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowAbortMethod.
 const (
-	DELETE CreateObject201JSONResponseBodyUploadWorkflowAbortMethod = "DELETE"
+	CreateObject201JSONResponseBodyUploadWorkflowAbortMethodDELETE CreateObject201JSONResponseBodyUploadWorkflowAbortMethod = "DELETE"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowAbortMethod enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowAbortMethod) Valid() bool {
 	switch e {
-	case DELETE:
+	case CreateObject201JSONResponseBodyUploadWorkflowAbortMethodDELETE:
 		return true
 	default:
 		return false
@@ -3945,13 +4272,16 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowAbortMethod) Valid() bool {
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowAbortOperationId.
 const (
-	AbortObjectUpload CreateObject201JSONResponseBodyUploadWorkflowAbortOperationId = "abortObjectUpload"
+	CreateObject201JSONResponseBodyUploadWorkflowAbortOperationIdAbortObjectUpload CreateObject201JSONResponseBodyUploadWorkflowAbortOperationId = "abortObjectUpload"
+	CreateObject201JSONResponseBodyUploadWorkflowAbortOperationIdAbortShareUpload  CreateObject201JSONResponseBodyUploadWorkflowAbortOperationId = "abortShareUpload"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowAbortOperationId enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowAbortOperationId) Valid() bool {
 	switch e {
-	case AbortObjectUpload:
+	case CreateObject201JSONResponseBodyUploadWorkflowAbortOperationIdAbortObjectUpload:
+		return true
+	case CreateObject201JSONResponseBodyUploadWorkflowAbortOperationIdAbortShareUpload:
 		return true
 	default:
 		return false
@@ -3975,13 +4305,16 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowCompleteMethod) Valid() boo
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationId.
 const (
-	CompleteObjectUpload CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationId = "completeObjectUpload"
+	CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationIdCompleteObjectUpload CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationId = "completeObjectUpload"
+	CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationIdCompleteShareUpload  CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationId = "completeShareUpload"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationId enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationId) Valid() bool {
 	switch e {
-	case CompleteObjectUpload:
+	case CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationIdCompleteObjectUpload:
+		return true
+	case CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationIdCompleteShareUpload:
 		return true
 	default:
 		return false
@@ -3990,13 +4323,13 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowCompleteOperationId) Valid(
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowCompletePartsBodyField.
 const (
-	Parts CreateObject201JSONResponseBodyUploadWorkflowCompletePartsBodyField = "parts"
+	CreateObject201JSONResponseBodyUploadWorkflowCompletePartsBodyFieldParts CreateObject201JSONResponseBodyUploadWorkflowCompletePartsBodyField = "parts"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowCompletePartsBodyField enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowCompletePartsBodyField) Valid() bool {
 	switch e {
-	case Parts:
+	case CreateObject201JSONResponseBodyUploadWorkflowCompletePartsBodyFieldParts:
 		return true
 	default:
 		return false
@@ -4020,13 +4353,16 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowRePresignMethod) Valid() bo
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationId.
 const (
-	PresignObjectUploadParts CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationId = "presignObjectUploadParts"
+	CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationIdPresignObjectUploadParts CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationId = "presignObjectUploadParts"
+	CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationIdPresignShareUploadParts  CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationId = "presignShareUploadParts"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationId enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationId) Valid() bool {
 	switch e {
-	case PresignObjectUploadParts:
+	case CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationIdPresignObjectUploadParts:
+		return true
+	case CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationIdPresignShareUploadParts:
 		return true
 	default:
 		return false
@@ -4035,13 +4371,13 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowRePresignOperationId) Valid
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowRePresignPartNumbersBodyField.
 const (
-	PartNumbers CreateObject201JSONResponseBodyUploadWorkflowRePresignPartNumbersBodyField = "partNumbers"
+	CreateObject201JSONResponseBodyUploadWorkflowRePresignPartNumbersBodyFieldPartNumbers CreateObject201JSONResponseBodyUploadWorkflowRePresignPartNumbersBodyField = "partNumbers"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowRePresignPartNumbersBodyField enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowRePresignPartNumbersBodyField) Valid() bool {
 	switch e {
-	case PartNumbers:
+	case CreateObject201JSONResponseBodyUploadWorkflowRePresignPartNumbersBodyFieldPartNumbers:
 		return true
 	default:
 		return false
@@ -4050,13 +4386,13 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowRePresignPartNumbersBodyFie
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowUploadContentLengthField.
 const (
-	PartsLength CreateObject201JSONResponseBodyUploadWorkflowUploadContentLengthField = "parts[].length"
+	CreateObject201JSONResponseBodyUploadWorkflowUploadContentLengthFieldPartsLength CreateObject201JSONResponseBodyUploadWorkflowUploadContentLengthField = "parts[].length"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowUploadContentLengthField enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowUploadContentLengthField) Valid() bool {
 	switch e {
-	case PartsLength:
+	case CreateObject201JSONResponseBodyUploadWorkflowUploadContentLengthFieldPartsLength:
 		return true
 	default:
 		return false
@@ -4065,13 +4401,13 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowUploadContentLengthField) V
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowUploadEtagHeader.
 const (
-	ETag CreateObject201JSONResponseBodyUploadWorkflowUploadEtagHeader = "ETag"
+	CreateObject201JSONResponseBodyUploadWorkflowUploadEtagHeaderETag CreateObject201JSONResponseBodyUploadWorkflowUploadEtagHeader = "ETag"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowUploadEtagHeader enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowUploadEtagHeader) Valid() bool {
 	switch e {
-	case ETag:
+	case CreateObject201JSONResponseBodyUploadWorkflowUploadEtagHeaderETag:
 		return true
 	default:
 		return false
@@ -4080,13 +4416,13 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowUploadEtagHeader) Valid() b
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowUploadFileOffsetField.
 const (
-	PartsOffset CreateObject201JSONResponseBodyUploadWorkflowUploadFileOffsetField = "parts[].offset"
+	CreateObject201JSONResponseBodyUploadWorkflowUploadFileOffsetFieldPartsOffset CreateObject201JSONResponseBodyUploadWorkflowUploadFileOffsetField = "parts[].offset"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowUploadFileOffsetField enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowUploadFileOffsetField) Valid() bool {
 	switch e {
-	case PartsOffset:
+	case CreateObject201JSONResponseBodyUploadWorkflowUploadFileOffsetFieldPartsOffset:
 		return true
 	default:
 		return false
@@ -4095,13 +4431,13 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowUploadFileOffsetField) Vali
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowUploadHeadersField.
 const (
-	PartsHeaders CreateObject201JSONResponseBodyUploadWorkflowUploadHeadersField = "parts[].headers"
+	CreateObject201JSONResponseBodyUploadWorkflowUploadHeadersFieldPartsHeaders CreateObject201JSONResponseBodyUploadWorkflowUploadHeadersField = "parts[].headers"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowUploadHeadersField enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowUploadHeadersField) Valid() bool {
 	switch e {
-	case PartsHeaders:
+	case CreateObject201JSONResponseBodyUploadWorkflowUploadHeadersFieldPartsHeaders:
 		return true
 	default:
 		return false
@@ -4110,13 +4446,13 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowUploadHeadersField) Valid()
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowUploadMethod.
 const (
-	PUT CreateObject201JSONResponseBodyUploadWorkflowUploadMethod = "PUT"
+	CreateObject201JSONResponseBodyUploadWorkflowUploadMethodPUT CreateObject201JSONResponseBodyUploadWorkflowUploadMethod = "PUT"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowUploadMethod enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowUploadMethod) Valid() bool {
 	switch e {
-	case PUT:
+	case CreateObject201JSONResponseBodyUploadWorkflowUploadMethodPUT:
 		return true
 	default:
 		return false
@@ -4125,13 +4461,13 @@ func (e CreateObject201JSONResponseBodyUploadWorkflowUploadMethod) Valid() bool 
 
 // Defines values for CreateObject201JSONResponseBodyUploadWorkflowUploadUrlField.
 const (
-	PartsUrl CreateObject201JSONResponseBodyUploadWorkflowUploadUrlField = "parts[].url"
+	CreateObject201JSONResponseBodyUploadWorkflowUploadUrlFieldPartsUrl CreateObject201JSONResponseBodyUploadWorkflowUploadUrlField = "parts[].url"
 )
 
 // Valid indicates whether the value is a known member of the CreateObject201JSONResponseBodyUploadWorkflowUploadUrlField enum.
 func (e CreateObject201JSONResponseBodyUploadWorkflowUploadUrlField) Valid() bool {
 	switch e {
-	case PartsUrl:
+	case CreateObject201JSONResponseBodyUploadWorkflowUploadUrlFieldPartsUrl:
 		return true
 	default:
 		return false
@@ -4233,16 +4569,16 @@ func (e AbortObjectUploadParamsStrictStorageCleanup) Valid() bool {
 
 // Defines values for PresignObjectUploadParts200JSONResponseBodyMode.
 const (
-	Multipart PresignObjectUploadParts200JSONResponseBodyMode = "multipart"
-	Single    PresignObjectUploadParts200JSONResponseBodyMode = "single"
+	PresignObjectUploadParts200JSONResponseBodyModeMultipart PresignObjectUploadParts200JSONResponseBodyMode = "multipart"
+	PresignObjectUploadParts200JSONResponseBodyModeSingle    PresignObjectUploadParts200JSONResponseBodyMode = "single"
 )
 
 // Valid indicates whether the value is a known member of the PresignObjectUploadParts200JSONResponseBodyMode enum.
 func (e PresignObjectUploadParts200JSONResponseBodyMode) Valid() bool {
 	switch e {
-	case Multipart:
+	case PresignObjectUploadParts200JSONResponseBodyModeMultipart:
 		return true
-	case Single:
+	case PresignObjectUploadParts200JSONResponseBodyModeSingle:
 		return true
 	default:
 		return false
@@ -4303,6 +4639,27 @@ func (e CreateShareJSONBodyKind) Valid() bool {
 	}
 }
 
+// Defines values for CreateShareJSONBodyUploadAccess.
+const (
+	CreateShareJSONBodyUploadAccessAnyone   CreateShareJSONBodyUploadAccess = "anyone"
+	CreateShareJSONBodyUploadAccessNone     CreateShareJSONBodyUploadAccess = "none"
+	CreateShareJSONBodyUploadAccessSignedIn CreateShareJSONBodyUploadAccess = "signed_in"
+)
+
+// Valid indicates whether the value is a known member of the CreateShareJSONBodyUploadAccess enum.
+func (e CreateShareJSONBodyUploadAccess) Valid() bool {
+	switch e {
+	case CreateShareJSONBodyUploadAccessAnyone:
+		return true
+	case CreateShareJSONBodyUploadAccessNone:
+		return true
+	case CreateShareJSONBodyUploadAccessSignedIn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VerifySharePassword200JSONResponseBodyOk.
 const (
 	VerifySharePassword200JSONResponseBodyOkTrue VerifySharePassword200JSONResponseBodyOk = true
@@ -4327,6 +4684,24 @@ const (
 func (e RevokeShareJSONBodyStatus) Valid() bool {
 	switch e {
 	case Revoked:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PresignShareUploadParts200JSONResponseBodyMode.
+const (
+	Multipart PresignShareUploadParts200JSONResponseBodyMode = "multipart"
+	Single    PresignShareUploadParts200JSONResponseBodyMode = "single"
+)
+
+// Valid indicates whether the value is a known member of the PresignShareUploadParts200JSONResponseBodyMode enum.
+func (e PresignShareUploadParts200JSONResponseBodyMode) Valid() bool {
+	switch e {
+	case Multipart:
+		return true
+	case Single:
 		return true
 	default:
 		return false
@@ -4746,13 +5121,13 @@ func (e CreateTeamInviteLinkJSONBodyRole) Valid() bool {
 
 // Defines values for JoinTeam200JSONResponseBodyOk.
 const (
-	True JoinTeam200JSONResponseBodyOk = true
+	JoinTeam200JSONResponseBodyOkTrue JoinTeam200JSONResponseBodyOk = true
 )
 
 // Valid indicates whether the value is a known member of the JoinTeam200JSONResponseBodyOk enum.
 func (e JoinTeam200JSONResponseBodyOk) Valid() bool {
 	switch e {
-	case True:
+	case JoinTeam200JSONResponseBodyOkTrue:
 		return true
 	default:
 		return false
@@ -6038,16 +6413,20 @@ type CreateWorkspaceTorrentTransfer struct {
 
 // CreatedShare defines model for CreatedShare.
 type CreatedShare struct {
-	DownloadLimit *int    `json:"downloadLimit"`
-	ExpiresAt     *string `json:"expiresAt"`
-	Kind          string  `json:"kind"`
-	Private       bool    `json:"private"`
-	Token         string  `json:"token"`
+	DownloadLimit *int                     `json:"downloadLimit"`
+	ExpiresAt     *string                  `json:"expiresAt"`
+	Kind          string                   `json:"kind"`
+	Private       bool                     `json:"private"`
+	Token         string                   `json:"token"`
+	UploadAccess  CreatedShareUploadAccess `json:"uploadAccess"`
 	Urls          struct {
 		Direct  *string `json:"direct,omitempty"`
 		Landing *string `json:"landing,omitempty"`
 	} `json:"urls"`
 }
+
+// CreatedShareUploadAccess defines model for CreatedShare.UploadAccess.
+type CreatedShareUploadAccess string
 
 // DownloadTask defines model for DownloadTask.
 type DownloadTask struct {
@@ -7065,14 +7444,18 @@ type ShareListItem struct {
 		Name    string `json:"name"`
 		Type    string `json:"type"`
 	} `json:"matter"`
-	MatterId       string `json:"matterId"`
-	OrgId          string `json:"orgId"`
-	Private        bool   `json:"private"`
-	RecipientCount int    `json:"recipientCount"`
-	Status         string `json:"status"`
-	Token          string `json:"token"`
-	Views          int    `json:"views"`
+	MatterId       string                    `json:"matterId"`
+	OrgId          string                    `json:"orgId"`
+	Private        bool                      `json:"private"`
+	RecipientCount int                       `json:"recipientCount"`
+	Status         string                    `json:"status"`
+	Token          string                    `json:"token"`
+	UploadAccess   ShareListItemUploadAccess `json:"uploadAccess"`
+	Views          int                       `json:"views"`
 }
+
+// ShareListItemUploadAccess defines model for ShareListItem.UploadAccess.
+type ShareListItemUploadAccess string
 
 // ShareObjects defines model for ShareObjects.
 type ShareObjects struct {
@@ -7095,21 +7478,134 @@ type SharePrivacy struct {
 	Private bool `json:"private"`
 }
 
+// ShareUploadCreated defines model for ShareUploadCreated.
+type ShareUploadCreated struct {
+	Id string `json:"id"`
+
+	// Name The stored name; renamed when the folder already holds one by that name.
+	Name   string `json:"name"`
+	Upload struct {
+		ExpiresAt string                       `json:"expiresAt"`
+		Mode      ShareUploadCreatedUploadMode `json:"mode"`
+		PartCount int                          `json:"partCount"`
+		PartSize  int                          `json:"partSize"`
+		Parts     []struct {
+			ExpiresAt  string            `json:"expiresAt"`
+			Headers    map[string]string `json:"headers"`
+			Length     int               `json:"length"`
+			Offset     int               `json:"offset"`
+			PartNumber int               `json:"partNumber"`
+			Url        string            `json:"url"`
+		} `json:"parts"`
+		PresignedExpiresAt string            `json:"presignedExpiresAt"`
+		RequiredHeaders    map[string]string `json:"requiredHeaders"`
+		SessionId          string            `json:"sessionId"`
+		UploadId           *string           `json:"uploadId"`
+		Urls               []string          `json:"urls"`
+		Workflow           struct {
+			Abort struct {
+				Method      ShareUploadCreatedUploadWorkflowAbortMethod      `json:"method"`
+				OperationId ShareUploadCreatedUploadWorkflowAbortOperationId `json:"operationId"`
+				Path        string                                           `json:"path"`
+			} `json:"abort"`
+			Complete struct {
+				Method         ShareUploadCreatedUploadWorkflowCompleteMethod         `json:"method"`
+				OperationId    ShareUploadCreatedUploadWorkflowCompleteOperationId    `json:"operationId"`
+				PartsBodyField ShareUploadCreatedUploadWorkflowCompletePartsBodyField `json:"partsBodyField"`
+				Path           string                                                 `json:"path"`
+			} `json:"complete"`
+			RePresign struct {
+				Method               ShareUploadCreatedUploadWorkflowRePresignMethod               `json:"method"`
+				OperationId          ShareUploadCreatedUploadWorkflowRePresignOperationId          `json:"operationId"`
+				PartNumbersBodyField ShareUploadCreatedUploadWorkflowRePresignPartNumbersBodyField `json:"partNumbersBodyField"`
+				Path                 string                                                        `json:"path"`
+			} `json:"rePresign"`
+			Upload struct {
+				ContentLengthField ShareUploadCreatedUploadWorkflowUploadContentLengthField `json:"contentLengthField"`
+				EtagHeader         ShareUploadCreatedUploadWorkflowUploadEtagHeader         `json:"etagHeader"`
+				FileOffsetField    ShareUploadCreatedUploadWorkflowUploadFileOffsetField    `json:"fileOffsetField"`
+				HeadersField       ShareUploadCreatedUploadWorkflowUploadHeadersField       `json:"headersField"`
+				Method             ShareUploadCreatedUploadWorkflowUploadMethod             `json:"method"`
+				UrlField           ShareUploadCreatedUploadWorkflowUploadUrlField           `json:"urlField"`
+			} `json:"upload"`
+			Version ShareUploadCreatedUploadWorkflowVersion `json:"version"`
+		} `json:"workflow"`
+	} `json:"upload"`
+}
+
+// ShareUploadCreatedUploadMode defines model for ShareUploadCreated.Upload.Mode.
+type ShareUploadCreatedUploadMode string
+
+// ShareUploadCreatedUploadWorkflowAbortMethod defines model for ShareUploadCreated.Upload.Workflow.Abort.Method.
+type ShareUploadCreatedUploadWorkflowAbortMethod string
+
+// ShareUploadCreatedUploadWorkflowAbortOperationId defines model for ShareUploadCreated.Upload.Workflow.Abort.OperationId.
+type ShareUploadCreatedUploadWorkflowAbortOperationId string
+
+// ShareUploadCreatedUploadWorkflowCompleteMethod defines model for ShareUploadCreated.Upload.Workflow.Complete.Method.
+type ShareUploadCreatedUploadWorkflowCompleteMethod string
+
+// ShareUploadCreatedUploadWorkflowCompleteOperationId defines model for ShareUploadCreated.Upload.Workflow.Complete.OperationId.
+type ShareUploadCreatedUploadWorkflowCompleteOperationId string
+
+// ShareUploadCreatedUploadWorkflowCompletePartsBodyField defines model for ShareUploadCreated.Upload.Workflow.Complete.PartsBodyField.
+type ShareUploadCreatedUploadWorkflowCompletePartsBodyField string
+
+// ShareUploadCreatedUploadWorkflowRePresignMethod defines model for ShareUploadCreated.Upload.Workflow.RePresign.Method.
+type ShareUploadCreatedUploadWorkflowRePresignMethod string
+
+// ShareUploadCreatedUploadWorkflowRePresignOperationId defines model for ShareUploadCreated.Upload.Workflow.RePresign.OperationId.
+type ShareUploadCreatedUploadWorkflowRePresignOperationId string
+
+// ShareUploadCreatedUploadWorkflowRePresignPartNumbersBodyField defines model for ShareUploadCreated.Upload.Workflow.RePresign.PartNumbersBodyField.
+type ShareUploadCreatedUploadWorkflowRePresignPartNumbersBodyField string
+
+// ShareUploadCreatedUploadWorkflowUploadContentLengthField defines model for ShareUploadCreated.Upload.Workflow.Upload.ContentLengthField.
+type ShareUploadCreatedUploadWorkflowUploadContentLengthField string
+
+// ShareUploadCreatedUploadWorkflowUploadEtagHeader defines model for ShareUploadCreated.Upload.Workflow.Upload.EtagHeader.
+type ShareUploadCreatedUploadWorkflowUploadEtagHeader string
+
+// ShareUploadCreatedUploadWorkflowUploadFileOffsetField defines model for ShareUploadCreated.Upload.Workflow.Upload.FileOffsetField.
+type ShareUploadCreatedUploadWorkflowUploadFileOffsetField string
+
+// ShareUploadCreatedUploadWorkflowUploadHeadersField defines model for ShareUploadCreated.Upload.Workflow.Upload.HeadersField.
+type ShareUploadCreatedUploadWorkflowUploadHeadersField string
+
+// ShareUploadCreatedUploadWorkflowUploadMethod defines model for ShareUploadCreated.Upload.Workflow.Upload.Method.
+type ShareUploadCreatedUploadWorkflowUploadMethod string
+
+// ShareUploadCreatedUploadWorkflowUploadUrlField defines model for ShareUploadCreated.Upload.Workflow.Upload.UrlField.
+type ShareUploadCreatedUploadWorkflowUploadUrlField string
+
+// ShareUploadCreatedUploadWorkflowVersion defines model for ShareUploadCreated.Upload.Workflow.Version.
+type ShareUploadCreatedUploadWorkflowVersion string
+
+// ShareUploadedFile defines model for ShareUploadedFile.
+type ShareUploadedFile struct {
+	Name string `json:"name"`
+	Size *int   `json:"size"`
+	Type string `json:"type"`
+}
+
 // ShareView defines model for ShareView.
 type ShareView struct {
-	AccessibleByUser bool    `json:"accessibleByUser"`
-	CreatedAt        *string `json:"createdAt,omitempty"`
-	CreatorId        *string `json:"creatorId,omitempty"`
-	CreatorName      string  `json:"creatorName"`
-	CreatorUsername  *string `json:"creatorUsername"`
-	DownloadLimit    *int    `json:"downloadLimit"`
-	Downloads        int     `json:"downloads"`
-	Exhausted        bool    `json:"exhausted"`
-	Expired          bool    `json:"expired"`
-	ExpiresAt        *string `json:"expiresAt"`
-	Id               *string `json:"id,omitempty"`
-	Kind             string  `json:"kind"`
-	Matter           struct {
+	AccessibleByUser bool `json:"accessibleByUser"`
+
+	// CanUpload Whether this viewer may upload into the shared folder now.
+	CanUpload       bool    `json:"canUpload"`
+	CreatedAt       *string `json:"createdAt,omitempty"`
+	CreatorId       *string `json:"creatorId,omitempty"`
+	CreatorName     string  `json:"creatorName"`
+	CreatorUsername *string `json:"creatorUsername"`
+	DownloadLimit   *int    `json:"downloadLimit"`
+	Downloads       int     `json:"downloads"`
+	Exhausted       bool    `json:"exhausted"`
+	Expired         bool    `json:"expired"`
+	ExpiresAt       *string `json:"expiresAt"`
+	Id              *string `json:"id,omitempty"`
+	Kind            string  `json:"kind"`
+	Matter          struct {
 		IsFolder bool   `json:"isFolder"`
 		Name     string `json:"name"`
 		Size     *int   `json:"size"`
@@ -7124,12 +7620,16 @@ type ShareView struct {
 		RecipientUserId *string `json:"recipientUserId"`
 		ShareId         string  `json:"shareId"`
 	} `json:"recipients,omitempty"`
-	RequiresPassword bool   `json:"requiresPassword"`
-	RootRef          string `json:"rootRef"`
-	Status           string `json:"status"`
-	Token            string `json:"token"`
-	Views            int    `json:"views"`
+	RequiresPassword bool                  `json:"requiresPassword"`
+	RootRef          string                `json:"rootRef"`
+	Status           string                `json:"status"`
+	Token            string                `json:"token"`
+	UploadAccess     ShareViewUploadAccess `json:"uploadAccess"`
+	Views            int                   `json:"views"`
 }
+
+// ShareViewUploadAccess defines model for ShareView.UploadAccess.
+type ShareViewUploadAccess string
 
 // Show defines model for Show.
 type Show struct {
@@ -8450,10 +8950,14 @@ type CreateShareJSONBody struct {
 		RecipientEmail  *openapi_types.Email `json:"recipientEmail,omitempty"`
 		RecipientUserId *string              `json:"recipientUserId,omitempty"`
 	} `json:"recipients,omitempty"`
+	UploadAccess *CreateShareJSONBodyUploadAccess `json:"uploadAccess,omitempty"`
 }
 
 // CreateShareJSONBodyKind defines parameters for CreateShare.
 type CreateShareJSONBodyKind string
+
+// CreateShareJSONBodyUploadAccess defines parameters for CreateShare.
+type CreateShareJSONBodyUploadAccess string
 
 // ListShareObjectsParams defines parameters for ListShareObjects.
 type ListShareObjectsParams struct {
@@ -8484,6 +8988,34 @@ type RevokeShareJSONBody struct {
 
 // RevokeShareJSONBodyStatus defines parameters for RevokeShare.
 type RevokeShareJSONBodyStatus string
+
+// CreateShareUploadJSONBody defines parameters for CreateShareUpload.
+type CreateShareUploadJSONBody struct {
+	// GuestName A name the uploader gives when not signed in, shown as the file creator. Ignored when signed in.
+	GuestName *string `json:"guestName,omitempty"`
+
+	// Name One path segment: not empty, not . or .., and without / or \.
+	Name   string  `json:"name"`
+	Parent *string `json:"parent,omitempty"`
+	Size   int     `json:"size"`
+	Type   *string `json:"type,omitempty"`
+}
+
+// CompleteShareUploadJSONBody defines parameters for CompleteShareUpload.
+type CompleteShareUploadJSONBody struct {
+	Parts []struct {
+		Etag       string `json:"etag"`
+		PartNumber int    `json:"partNumber"`
+	} `json:"parts"`
+}
+
+// PresignShareUploadPartsJSONBody defines parameters for PresignShareUploadParts.
+type PresignShareUploadPartsJSONBody struct {
+	PartNumbers []int `json:"partNumbers"`
+}
+
+// PresignShareUploadParts200JSONResponseBodyMode defines parameters for PresignShareUploadParts.
+type PresignShareUploadParts200JSONResponseBodyMode string
 
 // GetAdminAnalyticsGrowthParams defines parameters for GetAdminAnalyticsGrowth.
 type GetAdminAnalyticsGrowthParams struct {
@@ -8971,6 +9503,15 @@ type VerifySharePasswordJSONRequestBody VerifySharePasswordJSONBody
 
 // RevokeShareJSONRequestBody defines body for RevokeShare for application/json ContentType.
 type RevokeShareJSONRequestBody RevokeShareJSONBody
+
+// CreateShareUploadJSONRequestBody defines body for CreateShareUpload for application/json ContentType.
+type CreateShareUploadJSONRequestBody CreateShareUploadJSONBody
+
+// CompleteShareUploadJSONRequestBody defines body for CompleteShareUpload for application/json ContentType.
+type CompleteShareUploadJSONRequestBody CompleteShareUploadJSONBody
+
+// PresignShareUploadPartsJSONRequestBody defines body for PresignShareUploadParts for application/json ContentType.
+type PresignShareUploadPartsJSONRequestBody PresignShareUploadPartsJSONBody
 
 // CreateAnnouncementJSONRequestBody defines body for CreateAnnouncement for application/json ContentType.
 type CreateAnnouncementJSONRequestBody CreateAnnouncementJSONBody
@@ -12658,6 +13199,24 @@ type ClientInterface interface {
 
 	RevokeShare(ctx context.Context, token string, body RevokeShareJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CreateShareUploadWithBody request with any body
+	CreateShareUploadWithBody(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateShareUpload(ctx context.Context, token string, body CreateShareUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AbortShareUpload request
+	AbortShareUpload(ctx context.Context, token string, id string, uploadSessionId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CompleteShareUploadWithBody request with any body
+	CompleteShareUploadWithBody(ctx context.Context, token string, id string, uploadSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CompleteShareUpload(ctx context.Context, token string, id string, uploadSessionId string, body CompleteShareUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PresignShareUploadPartsWithBody request with any body
+	PresignShareUploadPartsWithBody(ctx context.Context, token string, id string, uploadSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PresignShareUploadParts(ctx context.Context, token string, id string, uploadSessionId string, body PresignShareUploadPartsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetSiteAnalytics request
 	GetSiteAnalytics(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -14420,6 +14979,90 @@ func (c *Client) RevokeShareWithBody(ctx context.Context, token string, contentT
 
 func (c *Client) RevokeShare(ctx context.Context, token string, body RevokeShareJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRevokeShareRequest(c.Server, token, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateShareUploadWithBody(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateShareUploadRequestWithBody(c.Server, token, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateShareUpload(ctx context.Context, token string, body CreateShareUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateShareUploadRequest(c.Server, token, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AbortShareUpload(ctx context.Context, token string, id string, uploadSessionId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAbortShareUploadRequest(c.Server, token, id, uploadSessionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CompleteShareUploadWithBody(ctx context.Context, token string, id string, uploadSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCompleteShareUploadRequestWithBody(c.Server, token, id, uploadSessionId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CompleteShareUpload(ctx context.Context, token string, id string, uploadSessionId string, body CompleteShareUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCompleteShareUploadRequest(c.Server, token, id, uploadSessionId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PresignShareUploadPartsWithBody(ctx context.Context, token string, id string, uploadSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPresignShareUploadPartsRequestWithBody(c.Server, token, id, uploadSessionId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PresignShareUploadParts(ctx context.Context, token string, id string, uploadSessionId string, body PresignShareUploadPartsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPresignShareUploadPartsRequest(c.Server, token, id, uploadSessionId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -20000,6 +20643,223 @@ func NewRevokeShareRequestWithBody(server string, token string, contentType stri
 	return req, nil
 }
 
+// NewCreateShareUploadRequest calls the generic CreateShareUpload builder with application/json body
+func NewCreateShareUploadRequest(server string, token string, body CreateShareUploadJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateShareUploadRequestWithBody(server, token, "application/json", bodyReader)
+}
+
+// NewCreateShareUploadRequestWithBody generates requests for CreateShareUpload with any type of body
+func NewCreateShareUploadRequestWithBody(server string, token string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/shares/%s/uploads", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAbortShareUploadRequest generates requests for AbortShareUpload
+func NewAbortShareUploadRequest(server string, token string, id string, uploadSessionId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "uploadSessionId", uploadSessionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/shares/%s/uploads/%s/sessions/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCompleteShareUploadRequest calls the generic CompleteShareUpload builder with application/json body
+func NewCompleteShareUploadRequest(server string, token string, id string, uploadSessionId string, body CompleteShareUploadJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCompleteShareUploadRequestWithBody(server, token, id, uploadSessionId, "application/json", bodyReader)
+}
+
+// NewCompleteShareUploadRequestWithBody generates requests for CompleteShareUpload with any type of body
+func NewCompleteShareUploadRequestWithBody(server string, token string, id string, uploadSessionId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "uploadSessionId", uploadSessionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/shares/%s/uploads/%s/sessions/%s/completions", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPresignShareUploadPartsRequest calls the generic PresignShareUploadParts builder with application/json body
+func NewPresignShareUploadPartsRequest(server string, token string, id string, uploadSessionId string, body PresignShareUploadPartsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPresignShareUploadPartsRequestWithBody(server, token, id, uploadSessionId, "application/json", bodyReader)
+}
+
+// NewPresignShareUploadPartsRequestWithBody generates requests for PresignShareUploadParts with any type of body
+func NewPresignShareUploadPartsRequestWithBody(server string, token string, id string, uploadSessionId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "uploadSessionId", uploadSessionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/shares/%s/uploads/%s/sessions/%s/parts", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetSiteAnalyticsRequest generates requests for GetSiteAnalytics
 func NewGetSiteAnalyticsRequest(server string) (*http.Request, error) {
 	var err error
@@ -24930,6 +25790,24 @@ type ClientWithResponsesInterface interface {
 
 	RevokeShareWithResponse(ctx context.Context, token string, body RevokeShareJSONRequestBody, reqEditors ...RequestEditorFn) (*RevokeShareResponse, error)
 
+	// CreateShareUploadWithBodyWithResponse request with any body
+	CreateShareUploadWithBodyWithResponse(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateShareUploadResponse, error)
+
+	CreateShareUploadWithResponse(ctx context.Context, token string, body CreateShareUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateShareUploadResponse, error)
+
+	// AbortShareUploadWithResponse request
+	AbortShareUploadWithResponse(ctx context.Context, token string, id string, uploadSessionId string, reqEditors ...RequestEditorFn) (*AbortShareUploadResponse, error)
+
+	// CompleteShareUploadWithBodyWithResponse request with any body
+	CompleteShareUploadWithBodyWithResponse(ctx context.Context, token string, id string, uploadSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteShareUploadResponse, error)
+
+	CompleteShareUploadWithResponse(ctx context.Context, token string, id string, uploadSessionId string, body CompleteShareUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteShareUploadResponse, error)
+
+	// PresignShareUploadPartsWithBodyWithResponse request with any body
+	PresignShareUploadPartsWithBodyWithResponse(ctx context.Context, token string, id string, uploadSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PresignShareUploadPartsResponse, error)
+
+	PresignShareUploadPartsWithResponse(ctx context.Context, token string, id string, uploadSessionId string, body PresignShareUploadPartsJSONRequestBody, reqEditors ...RequestEditorFn) (*PresignShareUploadPartsResponse, error)
+
 	// GetSiteAnalyticsWithResponse request
 	GetSiteAnalyticsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSiteAnalyticsResponse, error)
 
@@ -28285,6 +29163,167 @@ func (r RevokeShareResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r RevokeShareResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateShareUploadResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ShareUploadCreated
+	JSON400      *Error
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON409      *Error
+	JSON410      *Error
+	JSON422      *Error
+	JSON503      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateShareUploadResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateShareUploadResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateShareUploadResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AbortShareUploadResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON409      *Error
+	JSON410      *Error
+	JSON502      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r AbortShareUploadResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AbortShareUploadResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AbortShareUploadResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CompleteShareUploadResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ShareUploadedFile
+	JSON401      *Error
+	JSON403      *Error
+	JSON404      *Error
+	JSON409      *Error
+	JSON410      *Error
+	JSON422      *Error
+	JSON502      *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r CompleteShareUploadResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CompleteShareUploadResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CompleteShareUploadResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PresignShareUploadPartsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		Mode      PresignShareUploadParts200JSONResponseBodyMode `json:"mode"`
+		PartCount int                                            `json:"partCount"`
+		PartSize  int                                            `json:"partSize"`
+		Parts     []struct {
+			ExpiresAt  string            `json:"expiresAt"`
+			Headers    map[string]string `json:"headers"`
+			Length     int               `json:"length"`
+			Offset     int               `json:"offset"`
+			PartNumber int               `json:"partNumber"`
+			Url        string            `json:"url"`
+		} `json:"parts"`
+		PresignedExpiresAt string            `json:"presignedExpiresAt"`
+		RequiredHeaders    map[string]string `json:"requiredHeaders"`
+		UploadId           *string           `json:"uploadId"`
+	}
+	JSON401 *Error
+	JSON403 *Error
+	JSON404 *Error
+	JSON409 *Error
+	JSON410 *Error
+	JSON502 *Error
+}
+
+// Status returns HTTPResponse.Status
+func (r PresignShareUploadPartsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PresignShareUploadPartsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PresignShareUploadPartsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -32649,6 +33688,66 @@ func (c *ClientWithResponses) RevokeShareWithResponse(ctx context.Context, token
 		return nil, err
 	}
 	return ParseRevokeShareResponse(rsp)
+}
+
+// CreateShareUploadWithBodyWithResponse request with arbitrary body returning *CreateShareUploadResponse
+func (c *ClientWithResponses) CreateShareUploadWithBodyWithResponse(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateShareUploadResponse, error) {
+	rsp, err := c.CreateShareUploadWithBody(ctx, token, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateShareUploadResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreateShareUploadWithResponse(ctx context.Context, token string, body CreateShareUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateShareUploadResponse, error) {
+	rsp, err := c.CreateShareUpload(ctx, token, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateShareUploadResponse(rsp)
+}
+
+// AbortShareUploadWithResponse request returning *AbortShareUploadResponse
+func (c *ClientWithResponses) AbortShareUploadWithResponse(ctx context.Context, token string, id string, uploadSessionId string, reqEditors ...RequestEditorFn) (*AbortShareUploadResponse, error) {
+	rsp, err := c.AbortShareUpload(ctx, token, id, uploadSessionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAbortShareUploadResponse(rsp)
+}
+
+// CompleteShareUploadWithBodyWithResponse request with arbitrary body returning *CompleteShareUploadResponse
+func (c *ClientWithResponses) CompleteShareUploadWithBodyWithResponse(ctx context.Context, token string, id string, uploadSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteShareUploadResponse, error) {
+	rsp, err := c.CompleteShareUploadWithBody(ctx, token, id, uploadSessionId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCompleteShareUploadResponse(rsp)
+}
+
+func (c *ClientWithResponses) CompleteShareUploadWithResponse(ctx context.Context, token string, id string, uploadSessionId string, body CompleteShareUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteShareUploadResponse, error) {
+	rsp, err := c.CompleteShareUpload(ctx, token, id, uploadSessionId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCompleteShareUploadResponse(rsp)
+}
+
+// PresignShareUploadPartsWithBodyWithResponse request with arbitrary body returning *PresignShareUploadPartsResponse
+func (c *ClientWithResponses) PresignShareUploadPartsWithBodyWithResponse(ctx context.Context, token string, id string, uploadSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PresignShareUploadPartsResponse, error) {
+	rsp, err := c.PresignShareUploadPartsWithBody(ctx, token, id, uploadSessionId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePresignShareUploadPartsResponse(rsp)
+}
+
+func (c *ClientWithResponses) PresignShareUploadPartsWithResponse(ctx context.Context, token string, id string, uploadSessionId string, body PresignShareUploadPartsJSONRequestBody, reqEditors ...RequestEditorFn) (*PresignShareUploadPartsResponse, error) {
+	rsp, err := c.PresignShareUploadParts(ctx, token, id, uploadSessionId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePresignShareUploadPartsResponse(rsp)
 }
 
 // GetSiteAnalyticsWithResponse request returning *GetSiteAnalyticsResponse
@@ -37656,6 +38755,307 @@ func ParseRevokeShareResponse(rsp *http.Response) (*RevokeShareResponse, error) 
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateShareUploadResponse parses an HTTP response from a CreateShareUploadWithResponse call
+func ParseCreateShareUploadResponse(rsp *http.Response) (*CreateShareUploadResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateShareUploadResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ShareUploadCreated
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAbortShareUploadResponse parses an HTTP response from a AbortShareUploadWithResponse call
+func ParseAbortShareUploadResponse(rsp *http.Response) (*AbortShareUploadResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AbortShareUploadResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCompleteShareUploadResponse parses an HTTP response from a CompleteShareUploadWithResponse call
+func ParseCompleteShareUploadResponse(rsp *http.Response) (*CompleteShareUploadResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CompleteShareUploadResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ShareUploadedFile
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePresignShareUploadPartsResponse parses an HTTP response from a PresignShareUploadPartsWithResponse call
+func ParsePresignShareUploadPartsResponse(rsp *http.Response) (*PresignShareUploadPartsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PresignShareUploadPartsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Mode      PresignShareUploadParts200JSONResponseBodyMode `json:"mode"`
+			PartCount int                                            `json:"partCount"`
+			PartSize  int                                            `json:"partSize"`
+			Parts     []struct {
+				ExpiresAt  string            `json:"expiresAt"`
+				Headers    map[string]string `json:"headers"`
+				Length     int               `json:"length"`
+				Offset     int               `json:"offset"`
+				PartNumber int               `json:"partNumber"`
+				Url        string            `json:"url"`
+			} `json:"parts"`
+			PresignedExpiresAt string            `json:"presignedExpiresAt"`
+			RequiredHeaders    map[string]string `json:"requiredHeaders"`
+			UploadId           *string           `json:"uploadId"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
 
 	}
 

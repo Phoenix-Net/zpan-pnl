@@ -71,7 +71,8 @@ function normalizeActorType(value: string | null, userId?: string | null): Audit
     value === 'anonymous' ||
     value === 'system' ||
     value === 'device' ||
-    value === 'task-upload'
+    value === 'task-upload' ||
+    value === 'guest'
   )
     return value
   if (!userId) return 'anonymous'
@@ -86,6 +87,7 @@ function actorDisplayName(actorType: AuditActorType, actorRef: string | null): s
   if (actorType === 'system') return actorRef ? `System:${actorRef}` : 'System'
   if (actorType === 'device') return actorRef ? `Device · ${actorRef}` : 'Device'
   if (actorType === 'task-upload') return actorRef ? `Task upload:${actorRef}` : 'Task upload'
+  if (actorType === 'guest') return actorRef ? `${actorRef} (Guest)` : 'Guest'
   return ''
 }
 

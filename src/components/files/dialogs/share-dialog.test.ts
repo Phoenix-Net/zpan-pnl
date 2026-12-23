@@ -119,6 +119,7 @@ const makeResult = (
   expiresAt: null,
   downloadLimit: null,
   private: false,
+  uploadAccess: 'none',
   ...overrides,
 })
 

@@ -722,6 +722,8 @@ export const shares = sqliteTable(
     previews: integer('previews').notNull().default(0),
     status: text('status').notNull().default('active'), // 'active' | 'revoked'
     private: integer('private', { mode: 'boolean' }).notNull().default(false),
+    // Who may upload into a shared folder through the link: 'none' | 'anyone' | 'signed_in'.
+    uploadAccess: text('upload_access').notNull().default('none'),
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
   },
   (t) => [

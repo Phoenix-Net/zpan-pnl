@@ -1,8 +1,8 @@
 import { DirType } from '@shared/constants'
-import type { CreateShareRequest } from '@shared/schemas'
+import type { CreateShareRequest, ShareUploadAccess } from '@shared/schemas'
 import type { StorageObject } from '@shared/types'
 import { useMutation } from '@tanstack/react-query'
-import { CheckCircle2, Copy, File, Folder, KeyRound, Lock, Share2, TriangleAlert, X } from 'lucide-react'
+import { CheckCircle2, Copy, File, Folder, KeyRound, Lock, Share2, TriangleAlert, Upload, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -65,6 +65,12 @@ function isTargetedMode(mode: ShareMode): boolean {
   return mode === 'targeted'
 }
 
+// Uploads need a landing page and somewhere to put files: a folder shared as a
+// page or to named people.
+export function canOfferUploads(mode: ShareMode, isFolder: boolean): boolean {
+  return isFolder && mode !== 'direct'
+}
+
 export function ShareDialog({ open, item, onOpenChange, onViewShares }: ShareDialogProps) {
   const { t } = useTranslation()
   const { copy } = useClipboard()
@@ -80,6 +86,7 @@ export function ShareDialog({ open, item, onOpenChange, onViewShares }: ShareDia
   const [limitOption, setLimitOption] = useState('unlimited')
   const [customLimit, setCustomLimit] = useState('')
   const [privateShare, setPrivateShare] = useState(false)
+  const [uploadAccess, setUploadAccess] = useState<ShareUploadAccess>('none')
   const [result, setResult] = useState<CreateShareResult | null>(null)
 
   useEffect(() => {
@@ -94,6 +101,7 @@ export function ShareDialog({ open, item, onOpenChange, onViewShares }: ShareDia
     setLimitOption('unlimited')
     setCustomLimit('')
     setPrivateShare(false)
+    setUploadAccess('none')
     setResult(null)
   }, [open])
 
@@ -148,6 +156,7 @@ export function ShareDialog({ open, item, onOpenChange, onViewShares }: ShareDia
       body.recipients = chips.filter((c) => c.valid).map((c) => ({ recipientEmail: c.value }))
     }
     if (mode === 'page' && privateShare) body.private = true
+    if (canOfferUploads(mode, isFolder) && uploadAccess !== 'none') body.uploadAccess = uploadAccess
     mutation.mutate(body)
   }
 
@@ -187,6 +196,7 @@ export function ShareDialog({ open, item, onOpenChange, onViewShares }: ShareDia
                 onChange={(next) => {
                   setMode(next)
                   setPrivateShare(false)
+                  setUploadAccess('none')
                   setPasswordEnabled(false)
                   setPassword('')
                   if (!isTargetedMode(next)) {
@@ -233,6 +243,8 @@ export function ShareDialog({ open, item, onOpenChange, onViewShares }: ShareDia
                   />
                 </div>
               )}
+
+              {canOfferUploads(mode, isFolder) && <UploadsField value={uploadAccess} onChange={setUploadAccess} />}
 
               <ExpiresField
                 option={expiresOption}
@@ -401,6 +413,50 @@ function PasswordField({ enabled, onToggle }: { enabled: boolean; onToggle: (v: 
   )
 }
 
+function UploadsField({ value, onChange }: { value: ShareUploadAccess; onChange: (v: ShareUploadAccess) => void }) {
+  const { t } = useTranslation()
+  const enabled = value !== 'none'
+  return (
+    <div className="space-y-3 rounded-md border bg-background p-3">
+      <div className="flex min-h-5 items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2">
+            <Upload className="h-4 w-4 text-muted-foreground" />
+            <Label htmlFor="share-uploads">{t('share.uploads')}</Label>
+          </div>
+          <p className="text-xs leading-5 text-muted-foreground">{t('share.uploadsHint')}</p>
+        </div>
+        <Switch
+          id="share-uploads"
+          className="mt-0.5"
+          checked={enabled}
+          onCheckedChange={(checked) => onChange(checked ? 'signed_in' : 'none')}
+        />
+      </div>
+      {enabled && (
+        <div className="space-y-1.5">
+          <Label htmlFor="share-uploads-who">{t('share.uploadsWho')}</Label>
+          <Select value={value} onValueChange={(next) => onChange(next as ShareUploadAccess)}>
+            <SelectTrigger id="share-uploads-who" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="signed_in">{t('share.uploadsSignedIn')}</SelectItem>
+              <SelectItem value="anyone">{t('share.uploadsAnyone')}</SelectItem>
+            </SelectContent>
+          </Select>
+          {value === 'anyone' && (
+            <p className="flex items-start gap-1.5 text-xs leading-5 text-amber-700 dark:text-amber-300">
+              <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0" />
+              {t('share.uploadsAnyoneWarning')}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function ExpiresField({
   option,
   customValue,
@@ -558,6 +614,11 @@ function SuccessView({
         )}
         {result.downloadLimit != null && (
           <p className="text-muted-foreground">✓ {t('share.limitedDownloads', { count: result.downloadLimit })}</p>
+        )}
+        {result.uploadAccess !== 'none' && (
+          <p className="text-muted-foreground">
+            ✓ {t(result.uploadAccess === 'anyone' ? 'share.uploadsAllowed' : 'share.uploadsAllowedSignedIn')}
+          </p>
         )}
       </div>
 

@@ -67,6 +67,7 @@ function share(overrides: Partial<ShareListItem>): ShareListItem {
     downloads: 1,
     status: 'active',
     private: false,
+    uploadAccess: 'none',
     createdAt: '2026-07-23T00:00:00.000Z',
     matter: {
       name: 'Public file.pdf',

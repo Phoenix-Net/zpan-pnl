@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ActorAvatarHoverCard, ActorIdentity } from './actor-identity'
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => (key === 'actors.notRecorded' ? '-' : key) }),
+  useTranslation: () => ({
+    t: (key: string, values?: Record<string, unknown>) =>
+      key === 'actors.notRecorded' ? '-' : values ? `${key}:${Object.values(values).join('/')}` : key,
+  }),
 }))
 
 afterEach(() => {
@@ -28,6 +31,15 @@ describe('ActorIdentity', () => {
 
     expect(screen.getByText('Research Agent')).toBeTruthy()
     expect(screen.getByTitle('Research Agent')).toBeTruthy()
+  })
+
+  it('shows a guest by the name they gave, or as Guest [spec: shares/upload-guest-name]', () => {
+    const { unmount } = render(<ActorIdentity actor={{ type: 'guest', ref: 'Alice', issuer: 'share:s1' }} />)
+    expect(screen.getByText('actors.guestNamed:Alice')).toBeTruthy()
+    unmount()
+
+    render(<ActorIdentity actor={{ type: 'guest', ref: null, issuer: 'share:s1' }} />)
+    expect(screen.getByText('actors.type.guest')).toBeTruthy()
   })
 
   it('uses a dash for missing historical attribution', () => {
