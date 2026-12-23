@@ -688,6 +688,7 @@ const APP_SCHEMA_SQL = `
     previews INTEGER NOT NULL DEFAULT 0,
     status TEXT NOT NULL DEFAULT 'active',
     private INTEGER NOT NULL DEFAULT 0,
+    upload_access TEXT NOT NULL DEFAULT 'none',
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS shares_creator_status_created_idx ON shares(creator_id, status, created_at);

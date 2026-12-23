@@ -250,14 +250,17 @@ export { publicProfileSchema, publicProfileShareSchema, publicUserSchema } from 
 export type {
   CreateShareInput,
   CreateShareRequest,
+  CreateShareUploadRequest,
   ShareKind,
   ShareObjectItem,
   ShareObjectsResponse,
   ShareReadmeResponse,
+  ShareUploadAccess,
 } from './share'
 export {
   createShareRequestSchema,
   createShareSchema,
+  createShareUploadRequestSchema,
   listSharesQuerySchema,
   shareKindSchema,
   shareObjectItemSchema,
@@ -265,6 +268,7 @@ export {
   shareReadmeResponseSchema,
   shareRecipientSchema,
   shareRecipientViewSchema,
+  shareUploadAccessSchema,
 } from './share'
 export type {
   CreateTestEmailInput,
@@ -417,19 +421,19 @@ export const objectUploadWorkflowSchema = z.object({
     etagHeader: z.literal('ETag'),
   }),
   complete: z.object({
-    operationId: z.literal('completeObjectUpload'),
+    operationId: z.enum(['completeObjectUpload', 'completeShareUpload']),
     method: z.literal('POST'),
     path: z.string(),
     partsBodyField: z.literal('parts'),
   }),
   rePresign: z.object({
-    operationId: z.literal('presignObjectUploadParts'),
+    operationId: z.enum(['presignObjectUploadParts', 'presignShareUploadParts']),
     method: z.literal('POST'),
     path: z.string(),
     partNumbersBodyField: z.literal('partNumbers'),
   }),
   abort: z.object({
-    operationId: z.literal('abortObjectUpload'),
+    operationId: z.enum(['abortObjectUpload', 'abortShareUpload']),
     method: z.literal('DELETE'),
     path: z.string(),
   }),

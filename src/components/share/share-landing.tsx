@@ -3,13 +3,26 @@ import type { ShareObjectItem } from '@shared/schemas'
 import type { ShareView, StorageObject } from '@shared/types'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Download, File, Folder, HardDriveDownload } from 'lucide-react'
+import { Download, File, Folder, HardDriveDownload, LogIn, Upload } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MarkdownContent } from '@/components/announcements/markdown-content'
 import { FileManager } from '@/components/files/file-manager'
 import { Button } from '@/components/ui/button'
-import { ApiError, buildShareObjectUrl, getShareReadme, listShareObjects, resolveSharePreviewUrl } from '@/lib/api'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { uploadObjectSlices } from '@/components/upload/multipart-upload'
+import type { UploadRunnerContext } from '@/components/upload/upload-queue'
+import {
+  ApiError,
+  abortShareUpload,
+  buildShareObjectUrl,
+  completeShareUpload,
+  createShareUpload,
+  getShareReadme,
+  listShareObjects,
+  resolveSharePreviewUrl,
+} from '@/lib/api'
 import { useSession } from '@/lib/auth-client'
 import { formatSize } from '@/lib/format'
 import { FilePreview, isPreviewable } from './file-preview'
@@ -39,6 +52,111 @@ function toStorageObject(item: ShareObjectItem): StorageObject {
     createdAt: now,
     updatedAt: now,
   }
+}
+
+function cancelled(): DOMException {
+  return new DOMException('Upload cancelled', 'AbortError')
+}
+
+// Uploads one file into the shared folder at `parent` (relative to the share):
+// start a session through the share, PUT the slices straight to storage, then
+// complete it. The same flow as the drive's, scoped by the share token.
+export async function uploadToShare(
+  token: string,
+  parent: string,
+  file: File,
+  ctx: UploadRunnerContext,
+  guestName?: string,
+) {
+  ctx.setStatus('preparing')
+  const name = guestName?.trim()
+  const created = await createShareUpload(token, {
+    name: file.name,
+    type: file.type || undefined,
+    size: file.size,
+    parent,
+    ...(name ? { guestName: name } : {}),
+  })
+  ctx.registerCleanup(() => abortShareUpload(token, created.id, created.upload.sessionId))
+  if (ctx.signal.aborted) throw cancelled()
+
+  ctx.setStatus('uploading')
+  const parts = await uploadObjectSlices(created.upload, file, ctx)
+  if (ctx.signal.aborted) throw cancelled()
+
+  ctx.setStatus('confirming')
+  await completeShareUpload(token, created.id, created.upload.sessionId, parts)
+}
+
+const GUEST_NAME_STORAGE_KEY = 'zpan.share.guest-name'
+const GUEST_NAME_MAX = 64
+
+function loadGuestName(): string {
+  try {
+    return localStorage.getItem(GUEST_NAME_STORAGE_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function saveGuestName(name: string) {
+  try {
+    if (name.trim()) localStorage.setItem(GUEST_NAME_STORAGE_KEY, name)
+    else localStorage.removeItem(GUEST_NAME_STORAGE_KEY)
+  } catch {
+    // Storage may be unavailable (private mode); the name still applies this visit.
+  }
+}
+
+function UploadNotice({
+  token,
+  share,
+  isLoggedIn,
+  guestName,
+  onGuestNameChange,
+}: {
+  token: string
+  share: ShareView
+  isLoggedIn: boolean
+  guestName: string
+  onGuestNameChange: (name: string) => void
+}) {
+  const { t } = useTranslation()
+  if (share.canUpload) {
+    return (
+      <div className="mb-3 space-y-3">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Upload className="size-4" aria-hidden="true" />
+          {t('share.uploadsAccepted')}
+        </p>
+        {!isLoggedIn && (
+          <div className="max-w-sm space-y-1.5">
+            <Label htmlFor="share-guest-name">{t('share.guestName')}</Label>
+            <Input
+              id="share-guest-name"
+              value={guestName}
+              maxLength={GUEST_NAME_MAX}
+              autoComplete="name"
+              onChange={(event) => onGuestNameChange(event.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">{t('share.guestNameHint')}</p>
+          </div>
+        )}
+      </div>
+    )
+  }
+  if (share.uploadAccess !== 'signed_in' || isLoggedIn) return null
+  return (
+    <div className="mb-3 flex flex-col gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <span className="text-muted-foreground">{t('share.uploadSignInHint')}</span>
+      <Button asChild size="sm" variant="outline" className="h-9">
+        <a href={`/sign-in?redirect=${encodeURIComponent(`/s/${token}`)}`}>
+          <LogIn className="size-4" />
+          {t('share.uploadSignIn')}
+        </a>
+      </Button>
+    </div>
+  )
 }
 
 function CreatorLink({ share, compact = false }: { share: ShareView; compact?: boolean }) {
@@ -201,6 +319,11 @@ export function ShareLanding({ token, share, onPasswordRequired }: ShareLandingP
   const isCreator = !!share.creatorId && session?.user?.id === share.creatorId
   const [saveDialogOpen, setSaveDialogOpen] = useState(false)
   const [currentPath, setCurrentPath] = useState('')
+  const [guestName, setGuestName] = useState(loadGuestName)
+  const handleGuestNameChange = (name: string) => {
+    setGuestName(name)
+    saveGuestName(name)
+  }
   const canSave = isLoggedIn && share.kind === 'landing'
 
   return (
@@ -208,6 +331,13 @@ export function ShareLanding({ token, share, onPasswordRequired }: ShareLandingP
       <ShareSummary token={token} share={share} canSave={canSave} onSave={() => setSaveDialogOpen(true)} />
       {share.matter.isFolder ? (
         <>
+          <UploadNotice
+            token={token}
+            share={share}
+            isLoggedIn={isLoggedIn}
+            guestName={guestName}
+            onGuestNameChange={handleGuestNameChange}
+          />
           <FileManager
             initialPath={currentPath}
             onNavigatePath={setCurrentPath}
@@ -238,11 +368,14 @@ export function ShareLanding({ token, share, onPasswordRequired }: ShareLandingP
               download: async (item) => {
                 window.open(buildShareObjectUrl(token, item.id), '_blank', 'noopener,noreferrer')
               },
+              upload: share.canUpload
+                ? (file, ctx) => uploadToShare(token, currentPath, file, ctx, isLoggedIn ? undefined : guestName)
+                : undefined,
             }}
             capabilities={{
               selection: false,
               dragAndDrop: false,
-              upload: false,
+              upload: share.canUpload,
               createFolder: false,
               rename: false,
               copy: false,

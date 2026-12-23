@@ -968,7 +968,7 @@ describe('createShare', () => {
     })
     expect(out).toEqual({
       ok: true,
-      share: { token: 'sk_token1', kind: 'landing', expiresAt: null, downloadLimit: null },
+      share: { token: 'sk_token1', kind: 'landing', expiresAt: null, downloadLimit: null, uploadAccess: 'none' },
     })
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({

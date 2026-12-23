@@ -169,6 +169,10 @@ export const ZH_ERROR_MESSAGES = {
   'Direct shares cannot have a password': '直链分享不能设置密码',
   'Direct shares cannot have recipients': '直链分享不能指定接收人',
   'Only untargeted landing shares have configurable privacy': '只有未指定接收人的落地页分享可以设置隐私',
+  'Direct shares cannot accept uploads': '直链分享不能接收上传',
+  'Only folder shares can accept uploads': '只有文件夹分享可以接收上传',
+  'This share does not accept uploads': '此分享不接收上传',
+  'Sign in to upload to this share': '登录后才能上传到此分享',
 
   // Media libraries
   'Media library not found': '未找到媒体库',

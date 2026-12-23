@@ -9,6 +9,9 @@ export const actorTypeSchema = z.enum([
   'system',
   'device',
   'task-upload',
+  // Someone who is not signed in, admitted by a share link. ref is the name they
+  // gave (or null); issuer is `share:<shareId>`.
+  'guest',
 ])
 
 export const actorIdentitySchema = z

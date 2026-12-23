@@ -59,11 +59,11 @@ afterAll(() => {
   vi.unstubAllGlobals()
 })
 
-function renderDialog() {
+function renderDialog(target: StorageObject = item) {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <ShareDialog open item={item} onOpenChange={vi.fn()} />
+      <ShareDialog open item={target} onOpenChange={vi.fn()} />
     </QueryClientProvider>,
   )
 }
@@ -76,6 +76,7 @@ beforeEach(() => {
     expiresAt: null,
     downloadLimit: null,
     private: false,
+    uploadAccess: 'none',
   })
 })
 
@@ -110,5 +111,38 @@ describe('ShareDialog privacy selection', () => {
 
     await waitFor(() => expect(createShare).toHaveBeenCalled())
     expect(vi.mocked(createShare).mock.calls[0]?.[0]).not.toHaveProperty('private')
+  })
+})
+
+describe('ShareDialog upload access [spec: shares/upload-dialog]', () => {
+  const folder: StorageObject = { ...item, id: 'folder-1', name: 'Inbox', type: 'folder', dirtype: DirType.USER_FOLDER }
+
+  it('creates a folder share that accepts uploads from signed-in users once the owner turns it on', async () => {
+    renderDialog(folder)
+
+    fireEvent.click(screen.getByRole('switch', { name: 'share.uploads' }))
+    expect(screen.getByText('share.uploadsWho')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'share.createButton' }))
+
+    await waitFor(() =>
+      expect(createShare).toHaveBeenCalledWith(
+        expect.objectContaining({ matterId: 'folder-1', kind: 'landing', uploadAccess: 'signed_in' }),
+        expect.anything(),
+      ),
+    )
+  })
+
+  it('leaves uploads off by default', async () => {
+    renderDialog(folder)
+
+    fireEvent.click(screen.getByRole('button', { name: 'share.createButton' }))
+
+    await waitFor(() => expect(createShare).toHaveBeenCalled())
+    expect(vi.mocked(createShare).mock.calls[0]?.[0]).not.toHaveProperty('uploadAccess')
+  })
+
+  it('offers no upload option when sharing a file', () => {
+    renderDialog(item)
+    expect(screen.queryByRole('switch', { name: 'share.uploads' })).toBeNull()
   })
 })

@@ -44,6 +44,11 @@ export function createShareRepo(db: Database): ShareRepo {
 
       if (!matter) throw new CreateShareError('MATTER_NOT_FOUND')
       if (input.kind === 'direct' && matter.dirtype !== DirType.FILE) throw new CreateShareError('DIRECT_NO_FOLDER')
+      const uploadAccess = input.uploadAccess ?? 'none'
+      if (uploadAccess !== 'none') {
+        if (input.kind === 'direct') throw new CreateShareError('DIRECT_NO_UPLOAD')
+        if (matter.dirtype === DirType.FILE) throw new CreateShareError('UPLOAD_NEEDS_FOLDER')
+      }
 
       const now = new Date()
       const token = generateShareToken()
@@ -61,6 +66,7 @@ export function createShareRepo(db: Database): ShareRepo {
         downloads: 0,
         status: 'active',
         private: input.private ?? false,
+        uploadAccess,
         createdAt: now,
       }
 
@@ -325,6 +331,7 @@ export function createShareRepo(db: Database): ShareRepo {
           downloads: shares.downloads,
           status: shares.status,
           private: shares.private,
+          uploadAccess: shares.uploadAccess,
           createdAt: shares.createdAt,
           matterName: matters.name,
           matterType: matters.type,
@@ -391,6 +398,7 @@ export function createShareRepo(db: Database): ShareRepo {
           downloads: shares.downloads,
           status: shares.status,
           private: shares.private,
+          uploadAccess: shares.uploadAccess,
           createdAt: shares.createdAt,
           matterName: matters.name,
           matterType: matters.type,

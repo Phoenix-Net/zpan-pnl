@@ -1192,6 +1192,7 @@ export interface CreateShareResult {
   expiresAt: string | null
   downloadLimit: number | null
   private: boolean
+  uploadAccess: ShareView['uploadAccess']
 }
 
 export function createShare(data: CreateShareRequest) {
@@ -1233,6 +1234,37 @@ export async function resolveSharePreviewUrl(token: string, ref: string): Promis
     }),
   )
   return body.downloadUrl
+}
+
+// Upload into an upload-enabled folder share. `parent` is relative to the shared
+// folder; the server renames on conflict, so the stored name may differ.
+export function createShareUpload(
+  token: string,
+  data: { name: string; type?: string; size: number; parent: string; guestName?: string },
+): Promise<{ id: string; name: string; upload: ObjectUploadInstructions }> {
+  return unwrap(publicSharesApi[':token'].uploads.$post({ param: { token }, json: data }))
+}
+
+export function completeShareUpload(
+  token: string,
+  id: string,
+  uploadSessionId: string,
+  parts: CompleteObjectUploadInput['parts'],
+) {
+  return unwrap<{ name: string; size: number | null; type: string }>(
+    publicSharesApi[':token'].uploads[':id'].sessions[':uploadSessionId'].completions.$post({
+      param: { token, id, uploadSessionId },
+      json: { parts },
+    }),
+  )
+}
+
+export function abortShareUpload(token: string, id: string, uploadSessionId: string) {
+  return discard(
+    publicSharesApi[':token'].uploads[':id'].sessions[':uploadSessionId'].$delete({
+      param: { token, id, uploadSessionId },
+    }),
+  )
 }
 
 export interface SaveShareInput {

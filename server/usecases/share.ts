@@ -11,7 +11,12 @@
 
 import { createHmac } from 'node:crypto'
 import { DirType } from '@shared/constants'
-import type { CreateShareRequest, ShareObjectsResponse } from '@shared/schemas/share'
+import {
+  type CreateShareRequest,
+  type ShareObjectsResponse,
+  type ShareUploadAccess,
+  shareUploadAccessSchema,
+} from '@shared/schemas/share'
 import { isAccessibleByUser } from '../domain/share'
 import { escapeHtml } from '../lib/html'
 import { verifyPassword as verifyPasswordHash } from '../lib/password'
@@ -92,6 +97,11 @@ export type ShareViewerDto = {
   downloads: number
   views: number
   rootRef: string
+  // Who the owner lets upload, and whether this viewer may upload right now.
+  // canUpload is false for a signed-in-only share viewed anonymously, so the page
+  // can offer sign-in instead of an upload button.
+  uploadAccess: ShareUploadAccess
+  canUpload: boolean
 }
 
 export type ShareCreatorDto = ShareViewerDto & {
@@ -124,6 +134,9 @@ async function composeShareView(
   const expired = !!(share.expiresAt && share.expiresAt < now)
   const exhausted = !!(share.downloadLimit != null && share.downloads >= share.downloadLimit)
   const isFolder = matter.dirtype !== DirType.FILE
+  const uploadAccess = isFolder && share.kind === 'landing' ? toUploadAccess(share.uploadAccess) : 'none'
+  const canUpload =
+    share.status === 'active' && !expired && uploadAccess !== 'none' && (uploadAccess === 'anyone' || !!viewerId)
 
   const creator = await deps.share.getCreatorIdentity(share.creatorId)
 
@@ -143,6 +156,8 @@ async function composeShareView(
     downloads: share.downloads,
     views: share.views,
     rootRef: encodeChildRef(share.token, matter.id),
+    uploadAccess,
+    canUpload,
   }
 
   if (isCreator) {
@@ -510,6 +525,7 @@ export type CreatedShare = {
   expiresAt: Date | null
   downloadLimit: number | null
   private: boolean
+  uploadAccess: ShareUploadAccess
 }
 
 export type CreateShareOutcome = { ok: true; share: CreatedShare } | { ok: false; error: AppError }
@@ -521,6 +537,8 @@ const CREATE_SHARE_ERRORS: Record<CreateShareError['code'], AppError> = {
   DIRECT_NO_FOLDER: badRequest('Direct shares cannot be folders', 'DIRECT_NO_FOLDER'),
   DIRECT_NO_PASSWORD: badRequest('Direct shares cannot have a password', 'DIRECT_NO_PASSWORD'),
   DIRECT_NO_RECIPIENTS: badRequest('Direct shares cannot have recipients', 'DIRECT_NO_RECIPIENTS'),
+  DIRECT_NO_UPLOAD: badRequest('Direct shares cannot accept uploads', 'DIRECT_NO_UPLOAD'),
+  UPLOAD_NEEDS_FOLDER: badRequest('Only folder shares can accept uploads', 'UPLOAD_NEEDS_FOLDER'),
 }
 
 export async function createShare(
@@ -550,6 +568,7 @@ export async function createShare(
       downloadLimit: input.downloadLimit,
       recipients: input.recipients,
       private: input.private,
+      uploadAccess: input.uploadAccess,
     })
   } catch (err) {
     if (err instanceof CreateShareError) return { ok: false, error: CREATE_SHARE_ERRORS[err.code] }
@@ -578,6 +597,7 @@ export async function createShare(
       expiresAt: share.expiresAt,
       downloadLimit: share.downloadLimit,
       private: share.private,
+      uploadAccess: toUploadAccess(share.uploadAccess),
     },
   }
 }
@@ -779,6 +799,12 @@ export async function dispatchShareCreated(
       }
     }
   }
+}
+
+// Stored as text; anything unrecognised reads as uploads off.
+export function toUploadAccess(value: string): ShareUploadAccess {
+  const parsed = shareUploadAccessSchema.safeParse(value)
+  return parsed.success ? parsed.data : 'none'
 }
 
 // ── share refs ───────────────────────────────────────────────────────────────

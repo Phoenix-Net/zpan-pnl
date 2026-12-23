@@ -31,6 +31,8 @@ const share: ShareView = {
   downloads: 0,
   views: 1,
   rootRef: 'root-ref',
+  uploadAccess: 'none',
+  canUpload: false,
 }
 
 function renderPreview(view: ShareView = share) {

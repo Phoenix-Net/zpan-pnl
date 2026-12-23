@@ -282,3 +282,70 @@ Feature: Shares
     When the owner views My Shares
     Then the expired share shows as Expired
     And the revoked share shows as Revoked
+
+  @shares/upload-create @api
+  Scenario: A folder share can accept uploads
+    Given an authenticated user with a folder
+    When they create a landing share allowing uploads from anyone
+    Then the share records who may upload
+    And its page tells a viewer they can upload
+
+  @shares/upload-needs-folder @api
+  Scenario: Only folder landing shares accept uploads
+    Given a file, or a direct share request
+    When a share allowing uploads is created
+    Then the API responds 400 UPLOAD_NEEDS_FOLDER or DIRECT_NO_UPLOAD
+
+  @shares/upload-anonymous @api
+  Scenario: Anyone with the link uploads into the shared folder
+    Given a folder share allowing uploads from anyone
+    When an anonymous visitor uploads a file through the link
+    Then the file is live in the shared folder of the owner's workspace
+    And its creator is recorded as a guest admitted by that share
+
+  @shares/upload-guest-name @api
+  Scenario: A guest can say who they are
+    Given a folder share allowing uploads from anyone
+    When a visitor who is not signed in gives their name and uploads a file
+    Then the file's creator shows that name, marked as a guest
+    And a guest who gives no name shows as Guest
+    And a signed-in uploader is credited as themselves whatever name is sent
+
+  @shares/upload-disabled @api
+  Scenario: A share without uploads refuses them
+    Given a folder share that does not allow uploads
+    When a visitor uploads through the link
+    Then the API responds 403
+
+  @shares/upload-sign-in @api
+  Scenario: A signed-in-only share refuses anonymous uploads
+    Given a folder share allowing uploads from signed-in users only
+    When an anonymous visitor uploads through the link
+    Then the API responds 401 SHARE_UPLOAD_SIGN_IN_REQUIRED
+    And a signed-in user's upload is recorded as theirs
+
+  @shares/upload-gates @api
+  Scenario: Uploads honour the share's password, expiry and revocation
+    Given an upload-enabled folder share
+    When it is password-protected without a verified password, expired, or revoked
+    Then an upload through it is refused
+
+  @shares/upload-no-overwrite @api
+  Scenario: An upload never replaces a file in the shared folder
+    Given an upload-enabled folder share holding a file
+    When a visitor uploads a file of the same name
+    Then the upload is stored under a new name and the original is untouched
+
+  @shares/upload-scoped @api
+  Scenario: Uploads stay inside the shared folder
+    Given an upload-enabled folder share
+    When a visitor names a path that climbs out of the folder
+    Or completes an upload session the share did not start
+    Then the API refuses it
+
+  @shares/upload-dialog @web
+  Scenario: The owner allows uploads when sharing a folder
+    Given the share dialog for a folder
+    When the owner turns on uploads and picks who may upload
+    Then the share is created with that upload access
+    And a share of a file offers no upload option

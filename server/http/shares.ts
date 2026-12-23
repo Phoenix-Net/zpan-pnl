@@ -3,14 +3,25 @@ import { AuthorizationScope } from '@shared/authorization'
 import type { Context } from 'hono'
 import { getCookie, setCookie } from 'hono/cookie'
 import { ZPAN_CLOUD_URL_DEFAULT } from '../../shared/constants'
-import { cursorPageSchema, opaqueIdSchema, opaqueTokenSchema, shareTokenSchema } from '../../shared/schemas'
+import {
+  completeObjectUploadSchema,
+  cursorPageSchema,
+  objectUploadInstructionsSchema,
+  opaqueIdSchema,
+  opaqueTokenSchema,
+  presignObjectUploadPartsResponseSchema,
+  presignObjectUploadPartsSchema,
+  shareTokenSchema,
+} from '../../shared/schemas'
 import {
   createShareRequestSchema,
+  createShareUploadRequestSchema,
   listSharesQuerySchema,
   saveShareRequestSchema,
   shareObjectsResponseSchema,
   shareReadmeResponseSchema,
   shareRecipientViewSchema,
+  shareUploadAccessSchema,
 } from '../../shared/schemas/share'
 import { transferAuditActor } from '../middleware/audit-transfers'
 import { authzActorIdentity, boundWorkspaceOrgId, type Env } from '../middleware/platform'
@@ -27,9 +38,17 @@ import {
   type ShareViewerDto,
   saveShare,
   setSharePrivacy,
+  toUploadAccess,
   verifySharePassword,
   viewShare,
 } from '../usecases/share'
+import {
+  abortShareUpload,
+  completeShareUpload,
+  createShareUpload,
+  presignShareUploadParts,
+  type ShareUploadCaller,
+} from '../usecases/share-upload'
 import { recordDownloadIssued } from '../usecases/transfer-activity'
 import { authRoute, errorResponse, jsonBody, jsonContent } from './openapi'
 import {
@@ -72,6 +91,8 @@ const shareViewSchema = z
     downloads: z.number().int(),
     views: z.number().int(),
     rootRef: z.string(),
+    uploadAccess: shareUploadAccessSchema,
+    canUpload: z.boolean().describe('Whether this viewer may upload into the shared folder now.'),
     // creator-only fields
     id: opaqueIdSchema.optional(),
     matterId: opaqueIdSchema.optional(),
@@ -99,6 +120,8 @@ function toShareViewDTO(dto: ShareViewerDto | ShareCreatorDto): z.infer<typeof s
     downloads: dto.downloads,
     views: dto.views,
     rootRef: dto.rootRef,
+    uploadAccess: dto.uploadAccess,
+    canUpload: dto.canUpload,
   }
   if ('createdAt' in dto) {
     return {
@@ -131,6 +154,7 @@ const shareListItemSchema = z
     downloads: z.number().int(),
     status: z.string(),
     private: z.boolean(),
+    uploadAccess: shareUploadAccessSchema,
     createdAt: z.string(),
     matter: z.object({ name: z.string(), type: z.string(), dirtype: z.number().int() }),
     recipientCount: z.number().int(),
@@ -141,6 +165,7 @@ const shareListItemSchema = z
 function toShareListItemDTO(s: ShareListItem): z.infer<typeof shareListItemSchema> {
   return {
     ...s,
+    uploadAccess: toUploadAccess(s.uploadAccess),
     expiresAt: s.expiresAt ? s.expiresAt.toISOString() : null,
     createdAt: s.createdAt.toISOString(),
   }
@@ -158,6 +183,7 @@ const createdShareSchema = z
     expiresAt: z.string().nullable(),
     downloadLimit: z.number().int().nullable(),
     private: z.boolean(),
+    uploadAccess: shareUploadAccessSchema,
   })
   .openapi('CreatedShare')
 
@@ -272,6 +298,118 @@ const readShareReadmeRoute = authRoute(
     },
   },
 )
+
+const shareUploadSessionParams = z.object({
+  token: shareTokenSchema,
+  id: opaqueIdSchema,
+  uploadSessionId: opaqueIdSchema,
+})
+
+const shareUploadCreatedSchema = z
+  .object({
+    id: opaqueIdSchema,
+    name: z.string().describe('The stored name; renamed when the folder already holds one by that name.'),
+    upload: objectUploadInstructionsSchema,
+  })
+  .openapi('ShareUploadCreated')
+
+// What an uploader learns about a finished upload: no workspace ids or keys.
+const shareUploadedFileSchema = z
+  .object({ name: z.string(), size: z.number().int().nullable(), type: z.string() })
+  .openapi('ShareUploadedFile')
+
+const createShareUploadRoute = authRoute(
+  { public: true },
+  {
+    operationId: 'createShareUpload',
+    summary: 'Upload a file into a shared folder',
+    description:
+      'Starts a direct upload into a folder share whose owner allows uploads. `parent` is relative to the shared folder. PUT each part to its presigned URL, then call the returned workflow.complete action. A name that already exists is renamed; an upload never replaces a file.',
+    tags: ['Shares'],
+    method: 'post',
+    path: '/{token}/uploads',
+    request: { params: z.object({ token: shareTokenSchema }), ...jsonBody(createShareUploadRequestSchema) },
+    responses: {
+      201: jsonContent(shareUploadCreatedSchema, 'Upload started'),
+      400: errorResponse('Invalid file or path'),
+      401: errorResponse('Password or sign-in required'),
+      403: errorResponse('This share does not accept uploads'),
+      404: errorResponse('Share not found or revoked'),
+      409: errorResponse('The destination folder does not exist (PARENT_FOLDER_NOT_FOUND)'),
+      410: errorResponse('Share expired'),
+      422: errorResponse("The owner's quota is exhausted"),
+      503: errorResponse('No storage configured'),
+    },
+  },
+)
+
+const presignShareUploadPartsRoute = authRoute(
+  { public: true },
+  {
+    operationId: 'presignShareUploadParts',
+    summary: 'Re-presign share upload parts',
+    tags: ['Shares'],
+    method: 'post',
+    path: '/{token}/uploads/{id}/sessions/{uploadSessionId}/parts',
+    request: { params: shareUploadSessionParams, ...jsonBody(presignObjectUploadPartsSchema) },
+    responses: {
+      200: jsonContent(presignObjectUploadPartsResponseSchema, 'Presigned upload parts'),
+      401: errorResponse('Password or sign-in required'),
+      403: errorResponse('This share does not accept uploads'),
+      404: errorResponse('Not found'),
+      409: errorResponse('Invalid upload session state'),
+      410: errorResponse('Share expired'),
+      502: errorResponse('Storage failure'),
+    },
+  },
+)
+
+const completeShareUploadRoute = authRoute(
+  { public: true },
+  {
+    operationId: 'completeShareUpload',
+    summary: 'Complete a share upload',
+    tags: ['Shares'],
+    method: 'post',
+    path: '/{token}/uploads/{id}/sessions/{uploadSessionId}/completions',
+    request: { params: shareUploadSessionParams, ...jsonBody(completeObjectUploadSchema) },
+    responses: {
+      200: jsonContent(shareUploadedFileSchema, 'Uploaded file'),
+      401: errorResponse('Password or sign-in required'),
+      403: errorResponse('This share does not accept uploads'),
+      404: errorResponse('Not found'),
+      409: errorResponse('Invalid upload session state'),
+      410: errorResponse('Share expired'),
+      422: errorResponse("The owner's quota is exhausted"),
+      502: errorResponse('Storage failure'),
+    },
+  },
+)
+
+const abortShareUploadRoute = authRoute(
+  { public: true },
+  {
+    operationId: 'abortShareUpload',
+    summary: 'Abort a share upload',
+    tags: ['Shares'],
+    method: 'delete',
+    path: '/{token}/uploads/{id}/sessions/{uploadSessionId}',
+    request: { params: shareUploadSessionParams },
+    responses: {
+      204: { description: 'Aborted the upload and discarded the draft' },
+      401: errorResponse('Password or sign-in required'),
+      403: errorResponse('This share does not accept uploads'),
+      404: errorResponse('Not found'),
+      409: errorResponse('Invalid upload session state'),
+      410: errorResponse('Share expired'),
+      502: errorResponse('Storage cleanup failed'),
+    },
+  },
+)
+
+async function shareUploadCaller(c: Context<Env>, token: string): Promise<ShareUploadCaller> {
+  return { token, viewerId: await readUserId(c), accessCookie: getCookie(c, cookieName(token)) }
+}
 
 const pub = createRouter()
 
@@ -413,6 +551,43 @@ export const publicShares = pub
     })
     if (out.ok) return c.json({ content: out.content }, 200)
     throw out.error
+  })
+  .openapi(createShareUploadRoute, async (c) => {
+    const token = c.req.valid('param').token
+    const out = await createShareUpload(c.get('deps'), await shareUploadCaller(c, token), c.req.valid('json'))
+    if (!out.ok) throw out.error
+    return c.json({ id: out.objectId, name: out.name, upload: out.upload }, 201)
+  })
+  .openapi(presignShareUploadPartsRoute, async (c) => {
+    const { token, id, uploadSessionId } = c.req.valid('param')
+    const out = await presignShareUploadParts(
+      c.get('deps'),
+      await shareUploadCaller(c, token),
+      { objectId: id, sessionId: uploadSessionId },
+      c.req.valid('json').partNumbers,
+    )
+    if (!out.ok) throw out.error
+    return c.json(out.parts, 200)
+  })
+  .openapi(completeShareUploadRoute, async (c) => {
+    const { token, id, uploadSessionId } = c.req.valid('param')
+    const out = await completeShareUpload(
+      c.get('deps'),
+      await shareUploadCaller(c, token),
+      { objectId: id, sessionId: uploadSessionId },
+      c.req.valid('json').parts,
+    )
+    if (!out.ok) throw out.error
+    return c.json({ name: out.matter.name, size: out.matter.size, type: out.matter.type }, 200)
+  })
+  .openapi(abortShareUploadRoute, async (c) => {
+    const { token, id, uploadSessionId } = c.req.valid('param')
+    const out = await abortShareUpload(c.get('deps'), await shareUploadCaller(c, token), {
+      objectId: id,
+      sessionId: uploadSessionId,
+    })
+    if (!out.ok) throw out.error
+    return c.body(null, 204)
   })
 
 // ─── AUTHED SEGMENT ─────────────────────────────────────────────────────────
@@ -556,6 +731,7 @@ export const authedShares = authedApp
           expiresAt: out.share.expiresAt ? out.share.expiresAt.toISOString() : null,
           downloadLimit: out.share.downloadLimit,
           private: out.share.private,
+          uploadAccess: out.share.uploadAccess,
         },
         201,
       )

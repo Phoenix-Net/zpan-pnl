@@ -19,7 +19,7 @@ const auditEventSchema = z
     id: opaqueIdSchema,
     orgId: opaqueIdSchema.or(z.literal('')),
     userId: opaqueIdSchema.nullable(),
-    actorType: z.enum(['user', 'api_key', 'oauth', 'agent', 'anonymous', 'system', 'device', 'task-upload']),
+    actorType: z.enum(['user', 'api_key', 'oauth', 'agent', 'anonymous', 'system', 'device', 'task-upload', 'guest']),
     actorRef: z.string().nullable(),
     actorIssuer: z.string().nullable(),
     action: z.string(),

@@ -13,7 +13,8 @@ function useObjectCreator(item: StorageObject, enabled: boolean): ActorProfile |
   const query = useQuery({
     queryKey: ['objects', item.id, 'creator'],
     queryFn: () => getObjectCreator(item.id),
-    enabled: enabled && Boolean(item.createdBy),
+    // A guest's name travels with the object; there is no profile to look up.
+    enabled: enabled && Boolean(item.createdBy) && item.createdBy?.type !== 'guest',
     staleTime: 5 * 60 * 1000,
     retry: retryCreatorQuery,
   })

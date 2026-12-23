@@ -35,6 +35,17 @@ function hasActorProfile(actor: DisplayActor): actor is ActorAttribution | Actor
   return 'name' in actor
 }
 
+type Translate = ReturnType<typeof useTranslation>['t']
+
+// A guest (someone who uploaded through a share link without signing in) shows
+// the name they gave, marked as a guest, or just "Guest".
+export function actorDisplayName(actor: DisplayActor, t: Translate): string {
+  if (actor.type === 'guest') {
+    return actor.ref ? t('actors.guestNamed', { name: actor.ref }) : t('actors.type.guest')
+  }
+  return hasActorProfile(actor) ? actor.name : t(`actors.type.${actor.type}`)
+}
+
 function ActorFallback({ actor }: { actor: DisplayActor }) {
   if (actor.type === 'api_key') return <KeyRound aria-hidden="true" />
   if (actor.type === 'device') return <Monitor aria-hidden="true" />
@@ -74,7 +85,7 @@ export function ActorIdentity({ actor, compact = false, className }: ActorIdenti
     return <span className={cn('text-muted-foreground', className)}>{t('actors.notRecorded')}</span>
   }
 
-  const name = hasActorProfile(actor) ? actor.name : t(`actors.type.${actor.type}`)
+  const name = actorDisplayName(actor, t)
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-2', className)} title={name}>
       <ActorAvatar actor={actor} />
@@ -89,7 +100,7 @@ export function ActorAvatarHoverCard({ actor, className, onOpenChange, size = 'd
     return <span className={cn('text-muted-foreground', className)}>{t('actors.notRecorded')}</span>
   }
 
-  const name = hasActorProfile(actor) ? actor.name : t(`actors.type.${actor.type}`)
+  const name = actorDisplayName(actor, t)
   return (
     <HoverCard openDelay={200} closeDelay={100} onOpenChange={onOpenChange}>
       <HoverCardTrigger asChild>
@@ -134,7 +145,7 @@ export function ActorAvatarHoverCard({ actor, className, onOpenChange, size = 'd
 
 function ActorProfileCardHeader({ actor }: { actor: DisplayActor }) {
   const { t } = useTranslation()
-  const name = hasActorProfile(actor) ? actor.name : t(`actors.type.${actor.type}`)
+  const name = actorDisplayName(actor, t)
   const profileUrl = hasActorProfile(actor) ? actor.profileUrl : undefined
   const content = (
     <>

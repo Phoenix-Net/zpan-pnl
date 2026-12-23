@@ -14,6 +14,10 @@ export function fallbackActorProfile(identity: ActorIdentity): ActorProfile {
     system: 'System',
     anonymous: 'Anonymous',
     'task-upload': 'Task upload',
+    guest: 'Guest',
+  }
+  if (identity.type === 'guest') {
+    return { name: identity.ref ? `${identity.ref} (Guest)` : 'Guest', image: null, resolved: false }
   }
   return { name: `${labels[identity.type] ?? 'Actor'} · ${ref}`, image: null, resolved: false }
 }
